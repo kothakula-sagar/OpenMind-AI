@@ -4,12 +4,12 @@
 
 An open-source-oriented platform in development for company-specific AI assistants, real-time voice conversations, customer support and business operations.
 
-## Current release: landing page preview
+## Current release: company workspace MVP
 
 - Responsive static landing page, animated voice interface and accessible navigation.
 - Browser-based voice demo (scripted responses, not an LLM).
 - Proposed API examples, industry use cases, architecture and roadmap.
-- No external JavaScript libraries, API keys or backend required.
+- The public landing page needs no API keys. The company portal requires a configured Firebase project.
 
 ## Run locally
 
@@ -37,8 +37,12 @@ Proposed stack: FastAPI, LiveKit, Faster Whisper, Qwen, Indic speech models, Pos
 
 ## Status and safety
 
-This is a product concept and static preview. No production AI, API, authentication, company database, telephone service or billing system is connected. Future work must address tenant isolation, authorized tool actions, consent, retention, encryption and audit logging.
+The repository includes a Firebase-ready company portal and public assistant, but Firebase configuration, security rules deployment and live testing are required. The optional model server is not hosted. No production telephone or billing system is connected. Future work must address tenant isolation, authorized tool actions, consent, retention, encryption and audit logging.
 
 ## Licence
 
 The landing page source is released under the MIT License. Third-party models and services have their own terms and licences.
+
+## Company workspace setup
+
+See [PRODUCT_SETUP.md](PRODUCT_SETUP.md) for Firebase setup, company slug routing, private/public knowledge, smoke tests and optional Ollama inference.
