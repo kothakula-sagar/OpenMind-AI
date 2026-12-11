@@ -1,0 +1,12 @@
+name = "openmind-ai"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+FIREBASE_PROJECT_ID = "openmind-ai-6a951"
+ALLOWED_ORIGIN = "https://kothakula-sagar.github.io"
+
+[observability]
+enabled = false

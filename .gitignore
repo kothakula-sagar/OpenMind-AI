@@ -7,3 +7,7 @@
 *serviceAccount*.json
 server/.venv/
 __pycache__/
+
+.dev.vars
+.dev.vars.*
+.wrangler/
