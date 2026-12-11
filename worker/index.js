@@ -9,7 +9,14 @@ function bytes64(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);
 function from64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 function url64(bytes){return bytes64(bytes).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
 function jwtPart(data){return url64(encoder.encode(JSON.stringify(data)));}
-function ready(env){return Boolean(env.FIREBASE_PROJECT_ID&&env.FIREBASE_SERVICE_ACCOUNT_JSON&&env.GROQ_KEY_ENCRYPTION_SECRET);}
+const requiredConfig=["FIREBASE_PROJECT_ID","FIREBASE_SERVICE_ACCOUNT_JSON","GROQ_KEY_ENCRYPTION_SECRET"];
+function missingConfig(env){return requiredConfig.filter(name=>typeof env[name]!=="string"||!env[name].trim());}
+function ready(env){return missingConfig(env).length===0;}
+function configDiagnostics(env){const missing=missingConfig(env),invalid=[];
+  if(!missing.includes("FIREBASE_SERVICE_ACCOUNT_JSON")){try{const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);if(sa.type!=="service_account"||sa.project_id!==env.FIREBASE_PROJECT_ID||typeof sa.client_email!=="string"||typeof sa.private_key!=="string"||!sa.private_key.includes("-----BEGIN PRIVATE KEY-----"))invalid.push("FIREBASE_SERVICE_ACCOUNT_JSON");}catch{invalid.push("FIREBASE_SERVICE_ACCOUNT_JSON");}}
+  if(!missing.includes("GROQ_KEY_ENCRYPTION_SECRET")&&!/^[a-fA-F0-9]{64}$/.test(env.GROQ_KEY_ENCRYPTION_SECRET))invalid.push("GROQ_KEY_ENCRYPTION_SECRET");
+  return {ok:true,configured:missing.length===0&&invalid.length===0,mode:"groq-worker",missing,invalid,diagnostic_version:2};
+}
 async function jsonFetch(url,options){let r;try{r=await fetch(url,{...options,redirect:"error",signal:AbortSignal.timeout(20000)});}catch{fail(503,"Upstream service unavailable.");}let data;try{data=await r.json();}catch{data={};}return {r,data};}
 async function adminToken(env){
   let sa;try{sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);if(sa.project_id!==env.FIREBASE_PROJECT_ID||!sa.client_email||!sa.private_key)throw Error();}catch{fail(503,"Service account configuration invalid.");}
@@ -61,8 +68,8 @@ async function body(req){const reader=req.body?.getReader();if(!reader)fail(400,
 function contextFor(content,question,history){content=String(content||"").slice(0,100000);if(content.length<=16000)return content;const tokens=s=>new Set((s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>2));const q=tokens(question+" "+history.filter(t=>t.role==="user").map(t=>t.content).join(" "));const chunks=[];for(let i=0;i<content.length;i+=1500){const p=content.slice(i,i+1800),t=tokens(p);let score=0;for(const w of q)if(t.has(w))score++;chunks.push({p,score});}return chunks.sort((a,b)=>b.score-a.score).slice(0,8).map(x=>x.p).join("\n\n").slice(0,16000);}
 async function route(req,env){
   const path=new URL(req.url).pathname,method=req.method;
-  if(method==="GET"&&(path==="/health"||path==="/"))return {ok:true,configured:ready(env),mode:"groq-worker"};
-  if(!ready(env))fail(503,"Secure backend setup incomplete.");
+  if(method==="GET"&&(path==="/health"||path==="/"))return configDiagnostics(env);
+  if(!ready(env)||!configDiagnostics(env).configured)fail(503,"Secure backend setup incomplete. Check the Worker /health endpoint for missing or invalid configuration.");
   const match=path.match(/^\/v1\/groq\/(models|settings)\/([a-z0-9-]+)$/);
   if(match){
     const slug=slugCheck(match[2]),token=await owner(env,req,slug),ref=credentialPath(slug);
