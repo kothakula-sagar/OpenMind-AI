@@ -1,14 +1,51 @@
 import {configured,db,doc,getDoc,aiEndpoint} from "./firebase-client.js";
 const $=id=>document.getElementById(id);
 const slug=new URLSearchParams(location.search).get("company")||"";
-let knowledge="",welcome="",busy=false,recognition=null,session=0,controller=null;
+let knowledge="",welcome="",companyName="the company",busy=false,recognition=null,session=0,controller=null;
 const synth=window.speechSynthesis,Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-const stopWords=new Set("the a an is are was were of to for in on at by and or how what where when who why can could do does i me my you your we our it this that with please about tell".split(" "));
-function words(text){return [...new Set((text.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>1&&!stopWords.has(w)))];}
-function retrieve(question){const terms=words(question);if(!terms.length)return null;const sections=knowledge.split(/\n\s*\n/).flatMap(p=>p.length<=1000?[p]:p.split(/\n|(?<=[.!?])\s+/)).map(p=>p.trim()).filter(Boolean);const ranked=sections.map(p=>{const tokens=new Set(words(p));return {p,score:terms.filter(t=>tokens.has(t)).length};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);return ranked.slice(0,2).map(x=>x.p.slice(0,1000)).join("\n\n")||null;}
+const stopWords=new Set("the a an is are was were of to for in on at by and or how what where when who why can could do does did i me my you your we our it this that with please about tell know more get give have has would like some much".split(" "));
+const aliases={pricing:"price",prices:"price",cost:"price",costs:"price",charge:"price",charges:"price",rates:"price",rate:"price",fee:"price",fees:"price",quotation:"quote",quotations:"quote",quotes:"quote",estimate:"quote",booking:"book",bookings:"book",reserve:"book",services:"service",offer:"service",offers:"service",provide:"service",provides:"service",shipping:"shipment",shipments:"shipment",tracking:"track",tracked:"track",phone:"contact",telephone:"contact",mobile:"contact",email:"email",mail:"email",cities:"city",locations:"city",areas:"city",application:"app",applications:"app",download:"download",international:"international",overseas:"international",support:"support",helpdesk:"support",tagline:"tagline",slogan:"tagline",delivery:"delivery",deliveries:"delivery"};
+function normalize(text){return text.toLowerCase().replace(/[’']/g,"").replace(/\bfull[\s-]+truck[\s-]+load\b/g,"ftl").replace(/\bpart[\s-]+truck[\s-]+load\b/g,"ptl").replace(/\bnext[\s-]+day\b/g,"nextday").replace(/\be[\s-]?mail\b/g,"email");}
+function words(text){return [...new Set((normalize(text).match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>1&&!stopWords.has(w)).map(w=>aliases[w]||w))];}
+function getFAQs(content){const matches=[...content.matchAll(/(?:^|\n)\s*(?:Q|Question)\s*:\s*([^\n]+)\n\s*(?:A|Answer)\s*:\s*([\s\S]*?)(?=\n\s*(?:Q|Question)\s*:|$)/gi)];return matches.map(m=>({question:m[1].trim(),answer:m[2].trim().split(/\n\s*#{1,6}\s+/)[0].trim()})).filter(x=>x.answer);}
+function retrieve(question,content=knowledge,company=companyName){
+  const q=normalize(question).trim().replace(/[?!.,]+$/g,"");
+  const faqs=getFAQs(content);
+  if(/^(hi|hello|hey|good morning|good afternoon|good evening)( there)?$/.test(q))return "Hello! I'm the "+company+" assistant. How can I help you today?";
+  if(/^(thanks|thank you|many thanks|thank you so much|thanks a lot)$/.test(q))return "You're welcome! Let me know if you have another question.";
+  const intro=/^(?:(?:can|could|may) i (?:know|learn|hear)(?: more)? about (?:you|your company|the company)|(?:can you )?(?:tell me|tell us)(?: more)? about (?:you|yourself|your company|the company)|(?:who|what) are you|(?:what|who) is your company|introduce yourself|about (?:you|your company|us)|(?:i want to |id like to )(?:know|learn)(?: more)? about (?:you|your company))$/.test(q);
+  if(intro){
+    const companyQ=normalize(company);
+    const item=faqs.find(x=>{const t=normalize(x.question);return /^(what|who) is /.test(t)&&t.includes(companyQ);})||faqs.find(x=>/^(?:what is (?:your |the )?company|tell me about (?:your |the )?company|who are you|about us)\b/.test(normalize(x.question)));
+    const services=faqs.find(x=>/\b(?:services|service)\b/.test(normalize(x.question))&&/\b(?:offer|provide)\b/.test(normalize(x.question)));
+    if(item)return item.answer+(services&&services!==item?"\n\n"+services.answer:"");
+    if(services)return "I'm the "+company+" assistant. "+services.answer;
+    return "I'm the "+company+" assistant. I can help with information in the company's published knowledge. What would you like to know?";
+  }
+  const terms=words(question);
+  if(!terms.length)return null;
+  if(faqs.length){
+    const ranked=faqs.map(x=>{const qt=new Set(words(x.question)),at=new Set(words(x.answer));const exact=normalize(x.question).replace(/[?!.,]+$/g,"")===q;
+      const hits=terms.filter(t=>qt.has(t));const answerHits=terms.filter(t=>at.has(t)&&!qt.has(t));
+      return {...x,hits,score:(exact?100:0)+hits.length*4+answerHits.length*.4+hits.length/Math.max(qt.size,1)};}).filter(x=>x.hits.length>0).sort((a,b)=>b.score-a.score);
+    if(!ranked.length)return null;
+    const requested=terms.filter(t=>t==="ftl"||t==="ptl");
+    if(requested.length){
+      const selected=requested.map(t=>ranked.find(x=>words(x.question).includes(t)&&(!terms.includes("price")||words(x.question).includes("price")))).filter(Boolean);
+      if(selected.length===requested.length)return [...new Set(selected.map(x=>x.answer))].join("\n\n");
+      return null;
+    }
+    const top=ranked[0],next=ranked[1];
+    if(terms.includes("price")&&next&&top.hits.length===1&&next.hits.length===1&&top.hits[0]==="price"&&next.hits[0]==="price")return "Which service would you like pricing for?";
+    return top.answer;
+  }
+  const sections=content.split(/\n\s*\n/).flatMap(p=>p.length<=1000?[p]:p.split(/\n|(?<=[.!?])\s+/)).map(p=>p.trim()).filter(Boolean);
+  const ranked=sections.map(p=>{const tokens=new Set(words(p));return {p,score:terms.filter(t=>tokens.has(t)).length};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  return ranked.length?ranked[0].p.slice(0,1000):null;
+}
 function add(role,text){const el=document.createElement("div"),label=document.createElement("small"),body=document.createElement("div");el.className="bubble "+(role==="You"?"user":"");label.textContent=role;body.textContent=text;el.append(label,body);$("messages").append(el);$("messages").scrollTop=$("messages").scrollHeight;}
 function say(text){if(!synth||!window.SpeechSynthesisUtterance){$("voice-status").textContent="Speech playback unavailable. Turn off voice-only mode to read the answer.";$("voice-only").checked=false;$("interaction").classList.remove("voice-only");return;}synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-IN";u.onstart=()=>{$("voice-status").textContent="Speaking…";};u.onend=()=>{$("voice-status").textContent="Ready";};u.onerror=()=>{$("voice-status").textContent="Playback interrupted or unavailable.";};synth.speak(u);}
-async function ask(question,fromVoice=false){question=question.trim();if(!question||busy)return;busy=true;const token=++session;$("voice-status").textContent="Finding an answer…";add("You",question);const fallback=retrieve(question);let answer=fallback?"From the company's published knowledge:\n\n"+fallback:"I couldn't find that information in the company's published knowledge. Please contact the company for help.";
+async function ask(question,fromVoice=false){question=question.trim();if(!question||busy)return;busy=true;const token=++session;$("voice-status").textContent="Finding an answer…";add("You",question);const fallback=retrieve(question);let answer=fallback?fallback:"I couldn't find that information in the company's published knowledge. Please contact the company for help.";
 if(aiEndpoint){controller=new AbortController();const timeout=setTimeout(()=>controller?.abort(),25000);try{const r=await fetch(aiEndpoint.replace(/\/$/,"")+"/v1/company/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({company:slug,question}),signal:controller.signal});if(!r.ok)throw Error("Inference unavailable");const data=await r.json();if(typeof data.answer!=="string"||!data.answer.trim())throw Error("Empty answer");answer=data.answer.slice(0,4000);$("mode-label").textContent="Model-assisted answers";}catch{$("mode-label").textContent="Knowledge retrieval · inference unavailable";}finally{clearTimeout(timeout);controller=null;}}
 if(token===session){add("Assistant",answer);$("voice-status").textContent="Ready";if(fromVoice||$("voice-only").checked)say(answer);}busy=false;}
 function stop(){session++;if(recognition){try{recognition.abort();}catch{}recognition=null;}if(controller)controller.abort();if(synth)synth.cancel();$("voice-status").textContent="Stopped";}
@@ -16,5 +53,5 @@ $("stop").onclick=stop;$("hear").onclick=()=>say(welcome);$("voice-only").onchan
 $("chat-form").onsubmit=e=>{e.preventDefault();if(busy)return;const q=$("question").value;$("question").value="";ask(q);};
 if(!Recognition)$("speak").disabled=true;if(!Recognition||!synth){$("voice-only").disabled=true;}
 $("speak").onclick=()=>{if(!Recognition||busy||recognition)return;if(synth)synth.cancel();const r=new Recognition();recognition=r;r.lang="en-IN";r.continuous=false;r.interimResults=false;r.onresult=e=>{const q=e.results[0][0].transcript;ask(q,true);};r.onerror=e=>{$("voice-status").textContent="Speech recognition unavailable: "+e.error;};r.onend=()=>{if(recognition===r)recognition=null;if($("voice-status").textContent==="Listening…")$("voice-status").textContent="Ready";};try{r.start();$("voice-status").textContent="Listening…";}catch{recognition=null;$("voice-status").textContent="Microphone unavailable.";}};
-async function start(){if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||slug.length<3||slug.length>48)throw Error("Invalid company link.");if(!configured)throw Error("Firebase is not configured yet. The project owner must connect the database.");const snap=await getDoc(doc(db,"assistants",slug));if(!snap.exists())throw Error("This company assistant is not published or no longer available.");const d=snap.data();if(typeof d.content!=="string")throw Error("Invalid published knowledge.");knowledge=d.content;welcome=d.welcome;$("name").textContent=d.name;$("welcome").textContent=welcome;document.title=d.name+" | OpenMind AI";if(new URLSearchParams(location.search).get("pretty")==="1"){try{history.replaceState(null,"",new URL(slug,new URL("./",location.href)));}catch{}}$("mode-label").textContent=aiEndpoint?"Model inference configured":"Knowledge retrieval preview";$("interaction").hidden=false;add("Assistant",welcome);if(!Recognition)$("voice-status").textContent="Microphone recognition is not supported in this browser. Use chat or Hear welcome.";}
+async function start(){if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||slug.length<3||slug.length>48)throw Error("Invalid company link.");if(!configured)throw Error("Firebase is not configured yet. The project owner must connect the database.");const snap=await getDoc(doc(db,"assistants",slug));if(!snap.exists())throw Error("This company assistant is not published or no longer available.");const d=snap.data();if(typeof d.content!=="string")throw Error("Invalid published knowledge.");knowledge=d.content;welcome=d.welcome;companyName=d.name;$("name").textContent=d.name;$("welcome").textContent=welcome;document.title=d.name+" | OpenMind AI";if(new URLSearchParams(location.search).get("pretty")==="1"){try{history.replaceState(null,"",new URL(slug,new URL("./",location.href)));}catch{}}$("mode-label").textContent=aiEndpoint?"Model inference configured":"Knowledge retrieval preview";$("interaction").hidden=false;add("Assistant",welcome);if(!Recognition)$("voice-status").textContent="Microphone recognition is not supported in this browser. Use chat or Hear welcome.";}
 start().catch(e=>{$("name").textContent="Assistant unavailable";$("status").textContent=e.message;$("status").dataset.error="true";$("mode-label").textContent="Unavailable";});window.addEventListener("pagehide",stop);
