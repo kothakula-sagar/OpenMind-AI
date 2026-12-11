@@ -9,7 +9,7 @@
 - Share, update or unpublish the public assistant. Direct anonymous document reads are allowed only on the public collection; listing it is blocked.
 - Public chat and turn-based browser voice (speech recognition and playback); keyword retrieval returns relevant excerpts, not a trained AI.
 - Optional server using Ollama for model-generated answers based on public excerpts. No hosted server is supplied.
-- GitHub Pages company link fallback: /OpenMind-AI/company-name redirects to /OpenMind-AI/assistant.html?company=company-name using the custom 404 page. The first response is an HTTP 404, so it is not a true server-side rewrite. Use the query-string link for a guaranteed static URL. Dynamic company pages and login are noindex, not in the sitemap.
+- GitHub Pages company link fallback: /OpenMind-AI/company-name redirects to /OpenMind-AI/assistant.html?company=company-name using the custom 404 page; after a successful load the browser restores the company-name URL. The first response is an HTTP 404, so it is not a true server-side rewrite. Use the query-string link for a guaranteed static URL. Dynamic company pages and login are noindex, not in the sitemap.
 
 ## Required Firebase configuration (new, dedicated project)
 
