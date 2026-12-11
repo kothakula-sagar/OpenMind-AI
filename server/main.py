@@ -15,7 +15,9 @@ OLLAMA = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 MODEL = os.getenv("OLLAMA_MODEL", "qwen3:4b")
 ORIGINS = [v.strip() for v in os.getenv("ALLOWED_ORIGINS", "https://kothakula-sagar.github.io").split(",") if v.strip()]
 app = FastAPI(title="OpenMind AI public knowledge inference", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["POST", "GET"], allow_headers=["Content-Type"])
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["POST", "GET", "DELETE"], allow_headers=["Content-Type", "Authorization"])
+from groq_routes import router as groq_router
+app.include_router(groq_router)
 slots = asyncio.Semaphore(2)
 recent = deque()
 STOP = set("the a an is are was were of to for in on at by and or how what where when who why can could do does i me my you your we our it this that with please about tell".split())
