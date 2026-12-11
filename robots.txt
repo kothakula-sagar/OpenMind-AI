@@ -1,0 +1,5 @@
+# Project-site template: crawlers read /robots.txt at the hostname root,
+# not /OpenMind-AI/robots.txt. For a custom domain, publish this at its root.
+User-agent: *
+Allow: /
+Sitemap: https://kothakula-sagar.github.io/OpenMind-AI/sitemap.xml
