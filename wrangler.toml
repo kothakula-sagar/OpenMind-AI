@@ -11,3 +11,7 @@ ALLOWED_ORIGIN = "https://kothakula-sagar.github.io"
 
 [observability]
 enabled = false
+
+# Reject deployments that omit either required runtime secret.
+[secrets]
+required = ["FIREBASE_SERVICE_ACCOUNT_JSON", "GROQ_KEY_ENCRYPTION_SECRET"]
