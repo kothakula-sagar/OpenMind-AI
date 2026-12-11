@@ -8,4 +8,4 @@ export const firebaseConfig = {
   appId: "1:921758205802:web:3d07b3d7c89ffc1e784713"
 };
 // Optional HTTPS URL of the self-hosted OpenMind inference server.
-export const aiEndpoint = "";
+export const aiEndpoint = "https://openmind-ai.sagar-abragroup.workers.dev";
