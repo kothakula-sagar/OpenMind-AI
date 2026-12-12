@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const source=await readFile(new URL("../modules/stream-protocol.js",import.meta.url),"utf8");
+const {frames,readChatResponse}=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
+const encoder=new TextEncoder();
+const make=(parts)=>new Response(new ReadableStream({start(c){for(const p of parts)c.enqueue(typeof p==="string"?encoder.encode(p):p);c.close();}}),{headers:{"Content-Type":"text/event-stream"}});
+const delta=t=>"data: "+JSON.stringify({type:"delta",text:t})+"\r\n\r\n";
+const complete='data: {"type":"complete","model":"test"}\n\n';
+let seen=[];const bytes=encoder.encode(delta("Hello తెలుగు"));const d=await readChatResponse(make([bytes.slice(0,bytes.length-5),bytes.slice(bytes.length-5),delta(" world"),complete]),v=>seen.push(v));assert.equal(d.answer,"Hello తెలుగు world");assert.equal(d.streamed,true);assert.equal(seen.length,2);
+await assert.rejects(readChatResponse(make([delta("partial")])),/before completion/);
+await assert.rejects(readChatResponse(make([delta("partial"),'data: {"type":"error"}\n\n'])),/interrupted/);
+await assert.rejects(readChatResponse(make([complete])),/No AI answer/);
+assert.equal((await readChatResponse(new Response(JSON.stringify({answer:"legacy"}),{headers:{"Content-Type":"application/json"}}))).answer,"legacy");
+await assert.rejects(readChatResponse(new Response(JSON.stringify({detail:"Quota reached"}),{status:429})),/Quota reached/);
+console.log("Stream protocol smoke tests passed");

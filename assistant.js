@@ -1,3 +1,5 @@
+import {readChatResponse} from "./modules/stream-protocol.js?v=1";
+import {clearSignal,signalWriter} from "./modules/signal-ui.js?v=1";
 import {configured,db,auth,doc,collection,getDoc,getDocs,setDoc,query,orderBy,limit,aiEndpoint,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendEmailVerification,sendPasswordResetEmail,reload,getIdToken,GoogleAuthProvider,signInWithPopup} from "./firebase-client.js?v=chat05";
 import {CLOUD_LIMIT,cacheKey,validMessage,mergeMessages,loadLocal,saveLocal,wireMessage,modelHistory} from "./chat-store.js?v=chat05";
 const $=id=>document.getElementById(id);
@@ -125,7 +127,7 @@ function say(text){if(!synth||!window.SpeechSynthesisUtterance){$("voice-status"
 async function ask(question,fromVoice=false){
   question=question.trim();if(!question||busy||!chatReady||!activeChat||auth.currentUser?.uid!==activeChat.uid)return;
   if(question.length>500){$("voice-status").textContent="Please limit your question to 500 characters.";return;}
-  finishTyping();setBusy(true);
+  finishTyping();clearSignal();setBusy(true);
   if(synth)synth.cancel();
   const token=++session,ctx=activeChat;
   const priorHistory=modelHistory(ctx.messages);
@@ -133,21 +135,22 @@ async function ask(question,fromVoice=false){
   add("You",question);
   appendSaved(ctx,"user",question);
   const started=startPending(!!aiEndpoint);
-  let answer="",source="Company knowledge",failed=false,requestController=null,timeout=null;
+  let answer="",source="Company knowledge",failed=false,streamed=false,requestController=null,timeout=null;
   try{
     const fallback=retrieve(question);
     answer=fallback||"I couldn't find that information in the company's published knowledge. Please contact the company for help.";
     if(aiEndpoint){
       requestController=new AbortController();controller=requestController;
-      timeout=setTimeout(()=>requestController.abort(),25000);
+      timeout=setTimeout(()=>requestController.abort(),50000);
       const idToken=await getIdToken(auth.currentUser);
       if(token!==session||activeChat!==ctx)return;
-      const r=await fetch(aiEndpoint.replace(/\/$/,"")+"/v1/groq/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({company:slug,customerUid:ctx.uid,question,history:priorHistory}),signal:requestController.signal});
+      const r=await fetch(aiEndpoint.replace(/\/$/,"")+"/v1/groq/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({company:slug,customerUid:ctx.uid,question,history:priorHistory,stream:true}),signal:requestController.signal});
       if(token!==session)return;
       if(r.status===409){$("mode-label").textContent="Knowledge retrieval · Groq not connected";}
       else{
-        if(!r.ok)throw Error("Model unavailable");
-        const data=await r.json();
+        const show=signalWriter(started,()=>token===session&&activeChat===ctx&&!requestController.signal.aborted);
+        const data=await readChatResponse(r,text=>{endPending();show(text);});
+        streamed=data.streamed===true;
         if(token!==session)return;
         if(typeof data.answer!=="string"||!data.answer.trim())throw Error("Empty answer");
         answer=data.answer.slice(0,4000);source="Groq AI";$("mode-label").textContent="Groq · "+data.model;
@@ -163,16 +166,16 @@ async function ask(question,fromVoice=false){
     if(controller===requestController)controller=null;
     if(token===session){
       const ms=performance.now()-started;
-      endPending();setBusy(false);
+      endPending();clearSignal();setBusy(false);
       appendSaved(ctx,"assistant",answer,{ms,source,failed});
-      add("Assistant",answer,{ms,source,failed});
+      add("Assistant",answer,{ms,source,failed,restored:streamed});
       $("voice-status").textContent="Ready";
       if(fromVoice||$("voice-only").checked){$("voice-status").textContent=(failed?"Request ended in ":"Responded in ")+elapsed(ms);say(answer);}
     }
   }
 }
 function stop(){
-  session++;endPending();finishTyping();setBusy(false);
+  session++;endPending();clearSignal();finishTyping();setBusy(false);
   if(recognition){const r=recognition;recognition=null;try{r.abort();}catch{}}
   if(controller){const c=controller;controller=null;c.abort();}
   if(synth)synth.cancel();

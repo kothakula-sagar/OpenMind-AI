@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 const code=await readFile(new URL("../worker/index.js",import.meta.url),"utf8");
-const {throttle,configDiagnostics,isProtectedPath,slugCheck,worker}=new Function(code.replace("export default {","const worker = {")+"\nreturn {throttle,configDiagnostics,isProtectedPath,slugCheck,worker};")();
+const {throttle,configDiagnostics,isProtectedPath,slugCheck,worker}=new Function(code.replace(/^import .*;\n/m,"").replace("export default {","const worker = {")+"\nreturn {throttle,configDiagnostics,isProtectedPath,slugCheck,worker};")();
 await throttle({limit:async()=>({success:true})},"test");
 await assert.rejects(throttle({limit:async()=>({success:false})},"test"),{status:429});
 await assert.rejects(throttle(undefined,"test"),{status:503});
