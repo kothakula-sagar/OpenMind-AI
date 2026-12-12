@@ -1,5 +1,5 @@
 import {readChatResponse} from "./modules/stream-protocol.js?v=1";
-import {clearSignal,signalWriter} from "./modules/signal-ui.js?v=1";
+import {clearSignal,signalWriter} from "./modules/signal-ui.js?v=2";
 import {configured,db,auth,doc,collection,getDoc,getDocs,setDoc,query,orderBy,limit,aiEndpoint,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendEmailVerification,sendPasswordResetEmail,reload,getIdToken,GoogleAuthProvider,signInWithPopup} from "./firebase-client.js?v=chat05";
 import {CLOUD_LIMIT,cacheKey,validMessage,mergeMessages,loadLocal,saveLocal,wireMessage,modelHistory} from "./chat-store.js?v=chat05";
 const $=id=>document.getElementById(id);

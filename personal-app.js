@@ -1,6 +1,6 @@
-import {clearSignal,signalWriter} from "./modules/signal-ui.js?v=1";
+import {clearSignal,signalWriter} from "./modules/signal-ui.js?v=2";
 import {auth,db,doc,collection,getDoc,getDocs,setDoc,deleteDoc,query,orderBy,limit} from "./firebase-client.js";
-import {$,notice,guard,bindAuth,api,streamApi,googleToken,googleFetch,node} from "./workspace-common.js";
+import {$,notice,guard,bindAuth,api,streamApi,googleToken,googleFetch,node} from "./workspace-common.js?v=signal02";
 let ctx=null,googleData="",controller=null,recognition=null,timer=null,googleEpoch=0;
 function clearGoogleAnswer(){$("google-answer").hidden=true;$("google-answer-question").textContent="";$("google-answer-text").textContent="";}
 const current=c=>ctx===c&&auth.currentUser?.uid===c.uid&&c.valid();

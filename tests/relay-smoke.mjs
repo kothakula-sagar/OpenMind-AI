@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const code=(await readFile(new URL("../worker/index.js",import.meta.url),"utf8")).replace(/^import .*;\n/m,"").replace("export default {","const worker = {");
+const protocol=(await readFile(new URL("../modules/stream-protocol.js",import.meta.url),"utf8")).replace(/\bexport\s+(?=async )/g,"");
+const getRelay=fetch=>new Function("fetch",protocol+"\n"+code+"\nreturn groqStream;")(fetch);
+const frame=(content,extra={})=>"data: "+JSON.stringify({choices:[{delta:{content,...extra}}]})+"\n\n";
+const mock=parts=>new Response(parts.join(""),{headers:{"Content-Type":"text/event-stream"}});
+const payload={model:"test-model",messages:[{role:"user",content:"test"}]};
+const req=new Request("https://example.test/chat");
+let captured;
+const relay=getRelay(async(url,opts)=>{captured=opts;return mock([frame("Hello",{reasoning:"private"}),frame(" world"),"data: [DONE]\n\n"]);});
+const res=await relay("mock-key",payload,req);const text=await res.text();assert.match(text,/Hello/);assert.match(text,/world/);assert.match(text,/"type":"complete"/);assert.doesNotMatch(text,/private|mock-key/);assert.equal(JSON.parse(captured.body).stream,true);assert.equal(captured.redirect,"manual");
+const incomplete=await getRelay(async()=>mock([frame("partial")]))("mock-key",payload,req);const interrupted=await incomplete.text();assert.match(interrupted,/"type":"error"/);assert.doesNotMatch(interrupted,/"type":"complete"/);
+await assert.rejects(getRelay(async()=>new Response("",{status:429}))("mock-key",payload,req),{status:429});
+console.log("Relay smoke tests passed");
