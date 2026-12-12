@@ -17,7 +17,22 @@ function configDiagnostics(env){const missing=missingConfig(env),invalid=[];
   if(!missing.includes("GROQ_KEY_ENCRYPTION_SECRET")&&!/^[a-fA-F0-9]{64}$/.test(env.GROQ_KEY_ENCRYPTION_SECRET))invalid.push("GROQ_KEY_ENCRYPTION_SECRET");
   return {ok:true,configured:missing.length===0&&invalid.length===0,mode:"groq-worker",missing,invalid,diagnostic_version:2};
 }
-async function jsonFetch(url,options){let r;try{r=await fetch(url,{...options,redirect:"error",signal:AbortSignal.timeout(20000)});}catch{fail(503,"Upstream service unavailable.");}let data;try{data=await r.json();}catch{data={};}return {r,data};}
+async function jsonFetch(url,options){
+  const host=new URL(url).hostname;
+  const service=host==="firestore.googleapis.com"?"Firebase Firestore":host==="oauth2.googleapis.com"?"Google OAuth":host==="api.groq.com"?"Groq":"External API";
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),20000);
+  try{
+    // Reject redirects manually; never forward credentials to another host.
+    const r=await fetch(url,{...options,redirect:"manual",signal:controller.signal});
+    if(r.status>=300&&r.status<400)fail(503,service+" returned an unexpected redirect.");
+    let data;try{data=await r.json();}catch(e){if(controller.signal.aborted)throw e;data={};}
+    return {r,data};
+  }catch(e){
+    if(e instanceof ApiError)throw e;
+    fail(503,service+(controller.signal.aborted?" request timed out.":" connection failed."));
+  }finally{clearTimeout(timer);}
+}
 async function adminToken(env){
   let sa;try{sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);if(sa.project_id!==env.FIREBASE_PROJECT_ID||!sa.client_email||!sa.private_key)throw Error();}catch{fail(503,"Service account configuration invalid.");}
   const now=Math.floor(Date.now()/1000);
