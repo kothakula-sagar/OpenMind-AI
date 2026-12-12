@@ -234,7 +234,10 @@ function appendSaved(ctx,role,content,meta=null){
   ctx.messages=mergeMessages([...ctx.messages,m],[]);persist(ctx);history=modelHistory(ctx.messages);
   syncChat(ctx);
 }
-function setAuthMode(mode){authMode=mode;$("customer-auth-submit").textContent=mode==="login"?"Sign in":"Create account";$("auth-title").textContent=mode==="login"?"Sign in to continue":"Create your customer account";$("customer-password").autocomplete=mode==="login"?"current-password":"new-password";$("customer-login-mode").classList.toggle("primary",mode==="login");$("customer-register-mode").classList.toggle("primary",mode==="register");}
+function displayCompanyName(){return slug.split("-").filter(Boolean).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");}
+function resetPasswordVisibility(){const input=$("customer-password"),button=$("customer-password-toggle");input.type="password";button.setAttribute("aria-label","Show password");button.setAttribute("aria-pressed","false");}
+function setAuthMode(mode){authMode=mode;const login=mode==="login";$("customer-auth-submit").textContent=login?"Sign in":"Create account";$("auth-title").textContent=login?"Welcome back":"Create your account";$("auth-description").textContent=login?"Sign in to continue your conversation.":"Start chatting with your company assistant."; $("customer-password").autocomplete=login?"current-password":"new-password";$("customer-password").placeholder=login?"Enter your password":"At least 6 characters";$("customer-reset").hidden=!login;$("customer-login-mode").classList.toggle("primary",login);$("customer-register-mode").classList.toggle("primary",!login);$("customer-login-mode").setAttribute("aria-pressed",String(login));$("customer-register-mode").setAttribute("aria-pressed",String(!login));resetPasswordVisibility();}
+$("customer-password-toggle").onclick=()=>{const input=$("customer-password"),button=$("customer-password-toggle"),show=input.type==="password";input.type=show?"text":"password";button.setAttribute("aria-label",show?"Hide password":"Show password");button.setAttribute("aria-pressed",String(show));};
 function authError(e){const code=e?.code||"";if(code.includes("email-already-in-use"))return "This email already has an account. Sign in instead.";if(code.includes("invalid-credential")||code.includes("wrong-password"))return "Sign-in failed. Check your email and password.";if(code.includes("popup"))return "Google sign-in popup did not complete. Try again or sign in with email.";return code?("Account request failed: "+code):"Account request failed. Try again.";}
 function action(fn){return async e=>{e?.preventDefault();const target=e?.currentTarget;const controls=target?.tagName==="FORM"?[...target.querySelectorAll("button")]:target?[target]:[];controls.forEach(x=>x.disabled=true);try{await fn();}catch(err){notice(authError(err),true);}finally{controls.forEach(x=>x.disabled=false);}};}
 $("customer-login-mode").onclick=()=>setAuthMode("login");
@@ -254,9 +257,10 @@ async function enter(u){
   chatReady=false;stop();activeChat=null;history=[];knowledge="";welcome="";
   $("messages").replaceChildren();$("question").value="";$("customer-password").value="";
   $("interaction").hidden=true;$("customer-login").hidden=true;$("customer-verify").hidden=true;$("customer-account").hidden=true;
-  $("customer-identity").textContent="";$("name").textContent=slug.replace(/-/g," ");$("welcome").textContent="";$("mode-label").textContent="Sign in required";notice("");
-  if(!u){$("customer-login").hidden=false;return;}
-  if(!u.emailVerified){$("customer-verify").hidden=false;return;}
+  $("customer-identity").textContent="";$("name").textContent=displayCompanyName();$("welcome").textContent="";$("mode-label").textContent="Sign in required";notice("");
+  if(!u){document.body.dataset.authView="login";setAuthMode("login");$("customer-login").hidden=false;return;}
+  if(!u.emailVerified){document.body.dataset.authView="verify";resetPasswordVisibility();$("customer-verify").hidden=false;return;}
+  document.body.dataset.authView="chat";resetPasswordVisibility();
   const ctx={uid:u.uid,key:cacheKey(u.uid,slug),messages:[],queue:Promise.resolve(),access:false,localOK:false};
   activeChat=ctx;
   const storage=storageFor();ctx.messages=storage?loadLocal(storage,ctx.key):[];ctx.localOK=!!storage;
@@ -285,7 +289,7 @@ function start(){
   if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||slug.length<3||slug.length>48)throw Error("Invalid company link.");
   if(!configured)throw Error("Firebase is not configured yet.");
   if(new URLSearchParams(location.search).get("pretty")==="1"){try{window.history.replaceState(null,"",new URL(slug,new URL("./",location.href)));}catch{}}
-  $("name").textContent=slug.replace(/-/g," ");
+  $("name").textContent=displayCompanyName();
   onAuthStateChanged(auth,u=>enter(u).catch(e=>notice(authError(e),true)));
 }
 try{start();}catch(e){$("name").textContent="Assistant unavailable";notice(e.message,true);$("mode-label").textContent="Unavailable";}
