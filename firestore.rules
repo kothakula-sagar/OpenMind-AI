@@ -60,9 +60,7 @@ service cloud.firestore {
       match /messages/{messageId} {
         function validMessage() {
           let d = request.resource.data;
-          return messageId.matches('^[a-f0-9-]{36} { allow read, write: if false; }
-  }
-})
+          return messageId.matches('^[a-f0-9-]{36}$')
             && d.keys().hasAll(['role','content','createdAtMs','elapsedMs','source','failed'])
             && d.keys().hasOnly(['role','content','createdAtMs','elapsedMs','source','failed'])
             && d.createdAtMs is int && d.createdAtMs >= 0
