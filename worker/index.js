@@ -4,6 +4,9 @@ const GROQ="https://api.groq.com/openai/v1";
 const oauthCache=new Map();
 class ApiError extends Error {constructor(status,message){super(message);this.status=status;}}
 function fail(status,message){throw new ApiError(status,message);}
+// Edge-local burst protection supplements, never replaces, atomic daily quotas.
+async function throttle(binding,key){if(!binding||typeof binding.limit!=="function")fail(503,"Request protection is unavailable.");let result;try{result=await binding.limit({key});}catch{fail(503,"Request protection is unavailable.");}if(result?.success!==true)fail(429,"Too many requests. Please try again shortly.");}
+function isProtectedPath(path){return path.startsWith("/v1/");}
 function slugCheck(s){if(typeof s!=="string"||s.length<3||s.length>48||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s))fail(400,"Invalid company URL.");return s;}
 function bytes64(bytes){let s="";for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);}
 function from64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
@@ -15,7 +18,8 @@ function ready(env){return missingConfig(env).length===0;}
 function configDiagnostics(env){const missing=missingConfig(env),invalid=[];
   if(!missing.includes("FIREBASE_SERVICE_ACCOUNT_JSON")){try{const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);if(sa.type!=="service_account"||sa.project_id!==env.FIREBASE_PROJECT_ID||typeof sa.client_email!=="string"||typeof sa.private_key!=="string"||!sa.private_key.includes("-----BEGIN PRIVATE KEY-----"))invalid.push("FIREBASE_SERVICE_ACCOUNT_JSON");}catch{invalid.push("FIREBASE_SERVICE_ACCOUNT_JSON");}}
   if(!missing.includes("GROQ_KEY_ENCRYPTION_SECRET")&&!/^[a-fA-F0-9]{64}$/.test(env.GROQ_KEY_ENCRYPTION_SECRET))invalid.push("GROQ_KEY_ENCRYPTION_SECRET");
-  return {ok:true,configured:missing.length===0&&invalid.length===0,mode:"groq-worker",missing,invalid,diagnostic_version:2};
+  const protection=["EDGE_LIMIT","CHAT_LIMIT","CONFIG_LIMIT"].filter(k=>typeof env[k]?.limit!=="function");
+  return {ok:true,configured:missing.length===0&&invalid.length===0&&protection.length===0,mode:"groq-worker",missing,invalid,missing_bindings:protection,diagnostic_version:3};
 }
 async function jsonFetch(url,options){
   const host=new URL(url).hostname;
@@ -79,7 +83,7 @@ async function reserve(env,token,slug,limit,collection="_groq_usage"){
   }
   fail(429,"Too many concurrent requests. Try again.");
 }
-async function body(req){const reader=req.body?.getReader();if(!reader)fail(400,"JSON body required.");let size=0,chunks=[];try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>24000){await reader.cancel();fail(413,"Request too large.");}chunks.push(value);}const all=new Uint8Array(size);let offset=0;for(const chunk of chunks){all.set(chunk,offset);offset+=chunk.length;}const parsed=JSON.parse(decoder.decode(all));if(!parsed||Array.isArray(parsed)||typeof parsed!=="object")fail(400,"JSON object required.");return parsed;}catch(e){if(e instanceof ApiError)throw e;fail(400,"Invalid JSON.");}}
+async function body(req){if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get("Content-Type")||""))fail(415,"Expected application/json.");const length=req.headers.get("Content-Length");if(length!==null&&Number(length)>24000)fail(413,"Request too large.");const reader=req.body?.getReader();if(!reader)fail(400,"JSON body required.");let size=0,chunks=[];try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>24000){await reader.cancel();fail(413,"Request too large.");}chunks.push(value);}const all=new Uint8Array(size);let offset=0;for(const chunk of chunks){all.set(chunk,offset);offset+=chunk.length;}const parsed=JSON.parse(decoder.decode(all));if(!parsed||Array.isArray(parsed)||typeof parsed!=="object")fail(400,"JSON object required.");return parsed;}catch(e){if(e instanceof ApiError)throw e;fail(400,"Invalid JSON.");}}
 function contextFor(content,question,history){content=String(content||"").slice(0,100000);if(content.length<=16000)return content;const tokens=s=>new Set((s.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).filter(w=>w.length>2));const q=tokens(question+" "+history.filter(t=>t.role==="user").map(t=>t.content).join(" "));const chunks=[];for(let i=0;i<content.length;i+=1500){const p=content.slice(i,i+1800),t=tokens(p);let score=0;for(const w of q)if(t.has(w))score++;chunks.push({p,score});}return chunks.sort((a,b)=>b.score-a.score).slice(0,8).map(x=>x.p).join("\n\n").slice(0,16000);}
 async function authorizedUid(env,req,uid,admin=false){
   if(typeof uid!=="string"||!/^[A-Za-z0-9_-]{1,128}$/.test(uid))fail(400,"Invalid account.");
@@ -98,6 +102,7 @@ async function extension(req,env,path,method){
   if(!m)return null;
   const [,area,action,uid]=m;
   await authorizedUid(env,req,uid,area==="admin");
+  if(area==="personal"&&method==="POST")await throttle(action==="chat"?env.CHAT_LIMIT:env.CONFIG_LIMIT,"personal:"+uid);
   if(area==="admin"){
     if(method!=="GET")fail(405,"Method not allowed.");
     if(action==="access")return {authorized:true};
@@ -152,10 +157,12 @@ async function route(req,env){
   const path=new URL(req.url).pathname,method=req.method;
   if(method==="GET"&&(path==="/health"||path==="/"))return configDiagnostics(env);
   if(!ready(env)||!configDiagnostics(env).configured)fail(503,"Secure backend setup incomplete. Check the Worker /health endpoint for missing or invalid configuration.");
+  if(isProtectedPath(path))await throttle(env.EDGE_LIMIT,"ip:"+(req.headers.get("CF-Connecting-IP")||"unknown"));
   const additional=await extension(req,env,path,method);if(additional)return additional;
   const match=path.match(/^\/v1\/groq\/(models|settings)\/([a-z0-9-]+)$/);
   if(match){
     const slug=slugCheck(match[2]),token=await owner(env,req,slug),ref=credentialPath(slug);
+    if(method==="POST"||method==="DELETE")await throttle(env.CONFIG_LIMIT,"company:"+slug);
     if(match[1]==="settings"&&method==="DELETE"){const {r}=await jsonFetch(docURL(env,ref),{method:"DELETE",headers:{Authorization:"Bearer "+token}});if(!r.ok&&r.status!==404)fail(503,"Disconnect failed.");return {connected:false};}
     const stored=(await read(env,ref,token))?.values;
     if(match[1]==="settings"&&method==="GET")return status(stored);
@@ -180,6 +187,7 @@ async function route(req,env){
     if(typeof uid!=="string"||!/^[A-Za-z0-9_-]{1,128}$/.test(uid))fail(400,"Invalid customer account.");
     const customer=(await read(env,"customer_chats/"+uid+"/companies/"+slug,authorization.slice(7)))?.values;
     if(!customer||customer.uid!==uid||customer.company!==slug)fail(403,"Verified customer access required.");
+    await throttle(env.CHAT_LIMIT,"customer:"+uid);
     const token=await adminToken(env);
     const pub=(await read(env,"assistants/"+slug,token))?.values;if(!pub)fail(404,"Assistant is not published.");
     const settings=(await read(env,credentialPath(slug),token))?.values;if(!settings||settings.format!=="aes-gcm-v1")fail(409,"Company has not connected Groq.");

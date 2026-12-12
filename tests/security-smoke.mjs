@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const code=await readFile(new URL("../worker/index.js",import.meta.url),"utf8");
+const {throttle,configDiagnostics,isProtectedPath,slugCheck,worker}=new Function(code.replace("export default {","const worker = {")+"\nreturn {throttle,configDiagnostics,isProtectedPath,slugCheck,worker};")();
+await throttle({limit:async()=>({success:true})},"test");
+await assert.rejects(throttle({limit:async()=>({success:false})},"test"),{status:429});
+await assert.rejects(throttle(undefined,"test"),{status:503});
+await assert.rejects(throttle({limit:async()=>{throw Error("offline")}},"test"),{status:503});
+assert.equal(configDiagnostics({}).missing_bindings.length,3);
+assert.equal(isProtectedPath("/v1/groq/chat"),true);
+assert.equal(isProtectedPath("/health"),false);
+assert.equal(slugCheck("abra-logistics"),"abra-logistics");
+assert.throws(()=>slugCheck("../admin"),{status:400});
+const health=await worker.fetch(new Request("https://example.test/health"),{});assert.equal(health.status,200);assert.equal((await health.json()).configured,false);
+const cors=await worker.fetch(new Request("https://example.test/v1/groq/chat",{headers:{Origin:"https://evil.example"}}),{});assert.equal(cors.status,403);
+console.log("Security smoke tests passed");

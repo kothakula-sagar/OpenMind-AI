@@ -15,3 +15,19 @@ enabled = false
 # Reject deployments that omit either required runtime secret.
 [secrets]
 required = ["FIREBASE_SERVICE_ACCOUNT_JSON", "GROQ_KEY_ENCRYPTION_SECRET"]
+
+# Approximate, per-location burst limits. Daily usage stays atomic in Firestore.
+[[ratelimits]]
+name = "EDGE_LIMIT"
+namespace_id = "910001"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "CHAT_LIMIT"
+namespace_id = "910002"
+simple = { limit = 6, period = 60 }
+
+[[ratelimits]]
+name = "CONFIG_LIMIT"
+namespace_id = "910003"
+simple = { limit = 20, period = 60 }
