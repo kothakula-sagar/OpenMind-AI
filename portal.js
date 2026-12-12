@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const views=["auth-view","verify-view","onboard-view","dashboard"];
 let mode=new URLSearchParams(location.search).get("mode")==="login"?"login":"signup",user=null,slug=null,company=null,epoch=0;
 const base=new URL("./",location.href);
-const reserved=new Set(["index","portal","assistant","api","admin","login","signup","register","assets","firebase","docs","blog","pricing","about","contact","privacy","terms","support","developers","solutions","voice-ai","chat-ai","sitemap","robots","404","personal","personal-app","integrations"]);
+const reserved=new Set(["index","portal","assistant","api","admin","login","signup","register","assets","firebase","docs","blog","pricing","about","contact","privacy","terms","support","developers","solutions","voice-ai","chat-ai","sitemap","robots","404","personal","personal-app","integrations","data-deletion","google-data-policy"]);
 const slugify=s=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48).replace(/-+$/,"");
 const goodSlug=s=>s.length>=3&&s.length<=48&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s)&&!reserved.has(s);
 function message(text,error=false){$("status").textContent=text;$("status").dataset.error=String(error);}

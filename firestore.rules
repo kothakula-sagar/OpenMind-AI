@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function verified() { return request.auth != null && request.auth.token.email_verified == true; }
-    function validSlug(s) { return s is string && s.size() >= 3 && s.size() <= 48 && s.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && !(s in ['index','portal','assistant','api','admin','login','signup','register','assets','firebase','docs','blog','pricing','about','contact','privacy','terms','support','developers','solutions','voice-ai','chat-ai','sitemap','robots','404','personal','personal-app','integrations']); }
+    function validSlug(s) { return s is string && s.size() >= 3 && s.size() <= 48 && s.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && !(s in ['index','portal','assistant','api','admin','login','signup','register','assets','firebase','docs','blog','pricing','about','contact','privacy','terms','support','developers','solutions','voice-ai','chat-ai','sitemap','robots','404','personal','personal-app','integrations','data-deletion','google-data-policy']); }
     function owner(s) { return verified() && get(/databases/$(database)/documents/companies/$(s)).data.ownerUid == request.auth.uid; }
     function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     match /users/{uid} {
