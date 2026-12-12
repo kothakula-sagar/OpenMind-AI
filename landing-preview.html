@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IjlwoUh3JpYg1CnqQ9NDmJr1m0X7oVBcKBvp95vUh2g=' 'sha256-58aQxTj9fMOGa6cvbB3Z+mNktD1+rwGnrfJS/yHfHQ8='; style-src 'sha256-gevVRjI5wzpCXBimV2lj49IgQba4umaCCw0ZnAFLsc8=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.googleapis.com https://openmind-ai-6a951.firebaseapp.com https://*.firebaseio.com wss://*.firebaseio.com https://openmind-ai.sagar-abragroup.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+<meta name="google-site-verification" content="rLVUWZZ_DMlCxl2Ek5fNsRLT8djoAa21_l0lJs6jTF0" />
+<meta name="theme-color" content="#090e18"><meta name="description" content="OpenMind AI is an open-source personal and business AI platform in development for voice chat, private memory, daily planning, company knowledge and customer support.">
+<title>OpenMind AI | Personal AI Assistant &amp; Business Voice AI</title>
+<link rel="canonical" href="https://kothakula-sagar.github.io/OpenMind-AI/">
+<meta name="robots" content="noindex, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenMind AI">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="OpenMind AI | Personal AI Assistant &amp; Business Voice AI">
+<meta property="og:description" content="OpenMind AI is an open-source personal and business AI platform in development for voice chat, private memory, daily planning, company knowledge and customer support.">
+<meta property="og:url" content="https://kothakula-sagar.github.io/OpenMind-AI/">
+<meta property="og:image" content="https://kothakula-sagar.github.io/OpenMind-AI/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenMind AI — Voice, chat and business AI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kothakula-sagar.github.io/OpenMind-AI/social-preview.png">
+<meta name="twitter:image:alt" content="OpenMind AI — Voice, chat and business AI">
+<meta name="twitter:title" content="OpenMind AI | Personal AI Assistant &amp; Business Voice AI">
+<meta name="twitter:description" content="OpenMind AI is an open-source personal and business AI platform in development for voice chat, private memory, daily planning, company knowledge and customer support.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090e18'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%237debd7' stroke-width='5'/%3E%3Cpath d='M19 32h26M32 19v26' stroke='%237debd7' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090e18;--bg2:#0e1626;--ink:#eef2fb;--muted:#9aa6bf;--line:#22304a;--h:252;
+ --accent:hsl(var(--h) 90% 70%);
+ --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"Instrument Sans","Segoe UI",system-ui,sans-serif}
+:root[data-theme="light"]{--bg:#f5f6fb;--bg2:#e9ecf6;--ink:#0d1424;--muted:#4b5876;--line:#cdd4e6;color-scheme:light}
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.6;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(45% 40% at 80% 35%,hsl(var(--h) 85% 58%/.36),transparent 70%),radial-gradient(40% 35% at 10% 90%,hsl(calc(var(--h) - 60) 90% 55%/.2),transparent 70%)}
+a{color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.brand{font:700 1.25rem var(--display);text-decoration:none}.brand i{font-style:normal;color:var(--accent)}
+.nl{display:flex;gap:24px;align-items:center;font-size:.95rem}.nl a{text-decoration:none;color:var(--muted)}.nl a:hover{color:var(--ink)}
+.ib{background:none;border:1px solid var(--line);color:var(--ink);width:40px;height:40px;border-radius:50%;cursor:pointer}
+/* layout: text column + fixed orb */
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px}
+.orbcol{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.orbbox{width:min(100%,440px);aspect-ratio:1}canvas{width:100%;height:100%;display:block}
+.cap{font:500 1.3rem var(--display);text-align:center;min-height:2.2em;max-width:22ch}
+.st{color:var(--muted);font-size:.88rem}
+section{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding:40px 0}
+h1{font:700 clamp(2.5rem,6vw,4.8rem)/1 var(--display);letter-spacing:-.035em;margin:24px 0 18px;max-width:11ch}
+h1 span{display:block;color:var(--accent)}
+h2{font:700 clamp(1.8rem,3.6vw,2.7rem)/1.1 var(--display);letter-spacing:-.025em;margin:0 0 14px;max-width:16ch}
+p.l{color:var(--muted);font-size:1.08rem;max-width:48ch;margin:0 0 24px}
+.sw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px;background:var(--bg2)}
+.sw button{border:0;background:none;color:var(--muted);padding:9px 18px;border-radius:999px;font:500 .95rem var(--body);cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--accent);color:#0a0f1c}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{font:600 1rem var(--body);padding:14px 24px;border-radius:14px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:none;cursor:pointer}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#0a0f1c;box-shadow:0 10px 40px -12px var(--accent)}
+.chip{border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px 16px;border-radius:999px;font:500 .95rem var(--body);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.panel{border:1px solid var(--line);border-radius:20px;padding:20px;background:color-mix(in srgb,var(--bg2) 75%,transparent);backdrop-filter:blur(10px);margin-top:18px;max-width:520px}
+.msg{padding:11px 15px;border-radius:16px;margin:8px 0;max-width:88%;font-size:.98rem}
+.u{background:var(--accent);color:#0a0f1c;margin-left:auto;border-bottom-right-radius:4px}
+.a{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.steps{list-style:none;padding:0;margin:0;max-width:480px}
+.steps li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:14px}
+.steps b{font-family:var(--display);min-width:92px}
+.steps span{color:var(--muted)}
+.trust{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.trust span{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.92rem;background:var(--bg2)}
+footer{padding:40px 0 60px;color:var(--muted);font-size:.9rem;position:relative;z-index:1}
+@media(max-width:860px){
+ .cols{grid-template-columns:minmax(0,1fr);grid-template-areas:"orb" "story";gap:0}
+ .orbcol{position:sticky;top:0;height:150px;z-index:3;background:linear-gradient(var(--bg) 85%,transparent);justify-content:center;padding:4px 0 8px}
+ .orbbox{width:114px}.cap{display:none}
+ section{min-height:auto;padding:36px 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+:root[data-mode="personal"]{--h:32}:root[data-theme="light"]{--accent:hsl(var(--h) 76% 40%)}:root[data-theme="light"] .sw button[aria-pressed=true],:root[data-theme="light"] .btn.p,:root[data-theme="light"] .u{color:#fff}
+[hidden]{display:none!important}.skip{position:absolute;left:12px;top:-100px;background:var(--bg2);padding:12px;z-index:10}.skip:focus{top:8px}.cols{grid-template-areas:"story orb"}.story{grid-area:story;min-width:0}.orbcol{grid-area:orb;min-width:0;align-self:start}.orbbox{position:relative}.orbbox button{display:block;width:100%;height:100%;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}.orbbox canvas{pointer-events:none}.orbbox button:focus-visible{outline-offset:-8px}.st{text-align:center}.orbcol .cap{overflow-wrap:anywhere}.nl{flex-wrap:wrap;justify-content:flex-end}.menu-toggle{display:none}.hero-actions{margin-top:6px}.eyebrow{color:var(--accent);font-size:.76rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px}.note,.sample-label{font-size:.85rem;color:var(--muted);max-width:48ch}.sample-label{margin:0 0 10px;font-weight:600}.anchor{scroll-margin-top:20px}.chips{margin-top:10px}.panel{overflow-wrap:anywhere}.panel .msg{white-space:pre-wrap}.sample-status{min-height:2em;color:var(--muted);font-size:.9rem}.btn,.chip,.sw button{min-height:44px}.btn:disabled,.chip:disabled{opacity:.55;cursor:not-allowed}.footin,.footlinks{display:flex;gap:14px 24px;flex-wrap:wrap;align-items:center}.footlinks a{text-decoration:underline;text-underline-offset:3px}.footin{border-top:1px solid var(--line);padding-top:28px}.dev-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font-size:.84rem;line-height:1.6}.dev-panel .row{gap:8px}.roadmap-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.roadmap-grid article{padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}.roadmap-grid h3{margin:4px 0;font:600 1rem var(--display)}.roadmap-grid p{margin:0;color:var(--muted);font-size:.9rem}details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600}details p{color:var(--muted)}.late{content-visibility:auto;contain-intrinsic-size:auto 650px}.mode-link{margin-top:12px}.voice-note{margin-top:14px}.manual-controls{margin-top:16px}.sw{align-self:flex-start;max-width:100%}.panel .row{max-width:100%}.nl .ib,.menu-toggle{flex-shrink:0}.orb-fallback{display:grid;place-items:center;width:70%;height:70%;position:absolute;inset:15%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#d0c3ff,#7858cf 55%,#32265a);color:white;font:700 2rem var(--display)}
+@media(max-width:860px){.wrap{padding:0 18px}.cols{grid-template-areas:"orb" "story"}.anchor,section{scroll-margin-top:165px}.orbcol{margin:0 -18px}.nl{display:none;position:absolute;top:72px;left:18px;right:18px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px;z-index:5;flex-direction:column;align-items:stretch}.nl.open{display:flex}.nl a{display:block;padding:6px}.nav-actions{display:flex;gap:8px}.menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px}.ib{min-height:44px;min-width:44px}.roadmap-grid{grid-template-columns:1fr}.stage-label{font-size:.78rem}.st{font-size:.78rem}h1{font-size:clamp(2.5rem,10vw,4.5rem);margin-top:16px}.row{gap:8px}.btn{padding:12px 15px}.sw button{padding:9px 13px}.footlinks{gap:10px 16px}.late{contain-intrinsic-size:auto 500px}}
+@media(max-height:620px) and (min-width:861px){.orbbox{width:min(100%,310px)}.orbcol{gap:4px}}
+@media(min-width:861px){.nav-actions{display:flex;gap:8px;align-items:center}.nl{margin-left:auto;margin-right:20px}}
+
+.chip[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://kothakula-sagar.github.io/OpenMind-AI/#organization",
+      "name": "OpenMind AI",
+      "url": "https://kothakula-sagar.github.io/OpenMind-AI/",
+      "sameAs": [
+        "https://github.com/kothakula-sagar/OpenMind-AI"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://kothakula-sagar.github.io/OpenMind-AI/#website",
+      "url": "https://kothakula-sagar.github.io/OpenMind-AI/",
+      "name": "OpenMind AI",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://kothakula-sagar.github.io/OpenMind-AI/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://kothakula-sagar.github.io/OpenMind-AI/#webpage",
+      "url": "https://kothakula-sagar.github.io/OpenMind-AI/",
+      "name": "OpenMind AI | Personal AI Assistant & Business Voice AI",
+      "description": "OpenMind AI is an open-source personal and business AI platform in development for voice chat, private memory, daily planning, company knowledge and customer support.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://kothakula-sagar.github.io/OpenMind-AI/#website"
+      },
+      "about": {
+        "@id": "https://kothakula-sagar.github.io/OpenMind-AI/#project"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://kothakula-sagar.github.io/OpenMind-AI/#project",
+      "name": "OpenMind AI landing page preview",
+      "description": "Static product preview and browser voice demonstration for an AI platform in development.",
+      "codeRepository": "https://github.com/kothakula-sagar/OpenMind-AI",
+      "license": "https://opensource.org/license/mit",
+      "programmingLanguage": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "url": "https://kothakula-sagar.github.io/OpenMind-AI/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<nav aria-label="Main"><a class="brand" href="#home">OpenMind<i>AI</i></a>
+<div class="nl" id="navlinks"><a href="#platform">Platform</a><a href="#voice">Voice AI</a><a href="#languages">Languages</a><a href="#solutions">Use cases</a><a href="#developers">Developers</a><a href="#roadmap">Roadmap</a><a href="./personal.html">Personal AI</a><a href="./portal.html?mode=login">Company login</a><a href="#open">Open source</a></div>
+<div class="nav-actions"><button type="button" class="ib menu-toggle" id="menu" aria-label="Toggle navigation" aria-controls="navlinks" aria-expanded="false">☰</button><button type="button" class="ib" id="theme" aria-label="Switch colour theme" aria-pressed="false">◐</button></div></nav>
+<main id="main" class="cols" tabindex="-1">
+<aside class="orbcol" aria-label="Interactive voice orb preview"><div class="orbbox"><button type="button" id="orb-control" aria-label="Change sample orb state" aria-describedby="st"><canvas id="orb" width="900" height="900" aria-hidden="true"></canvas><span class="orb-fallback" id="orb-fallback" hidden aria-hidden="true">≋</span></button></div><div class="cap" id="cap" aria-hidden="true">Hello</div><div class="st" id="st" role="status">Sample · Idle</div></aside>
+<div class="story">
+<section id="top" data-state="idle"><span id="home" class="anchor"></span><p class="eyebrow">Open source · Product preview</p><div class="sw" role="group" aria-label="Choose product"><button id="bz" aria-pressed="true">Business AI</button><button id="pr" aria-pressed="false">Personal AI</button></div><h1>One AI platform<span>for work and life.</span></h1><p class="l" id="lede" aria-live="polite">Give your company an assistant that answers from the knowledge you approve, by chat or by voice, on your own link.</p><div class="row hero-actions"><a class="btn p" href="./portal.html">Create Business AI</a><a class="btn" href="./personal-app.html">Start Personal AI</a></div><p class="note voice-note">Open source under the MIT licence. The animated orb and example conversations are browser demonstrations, not live AI replies.</p><p class="note"><a href="./portal.html?mode=login">Company login</a> · <a href="./personal.html">Explore Personal AI</a></p></section>
+<section id="platform" data-state="listening"><span id="how" class="anchor"></span><span id="features" class="anchor"></span><p class="eyebrow">01 / How it works</p><h2>It listens, then answers from your knowledge.</h2><p class="l">Scroll and watch the orb follow each step. The visual states are illustrative.</p><ol class="steps"><li><b>Listen</b><span>Customers type or use supported browser speech recognition.</span></li><li><b>Retrieve</b><span>The assistant uses company-approved published knowledge.</span></li><li><b>Answer</b><span>It replies by text or supported browser voice. Human handover is planned.</span></li></ol><div class="panel" id="company-workspace"><h3>Business workspace</h3><p class="note">Register, create a company link, publish approved knowledge and optionally connect your own Groq key.</p><a href="./portal.html">Create Business AI ↗</a></div><div class="panel" id="personal-ai"><h3>Personal workspace</h3><p class="note">Chat, private notes, memories and tasks. Google integrations require the appropriate authorization and configuration.</p><a href="./personal-app.html">Start Personal AI ↗</a></div></section>
+<section id="voice" data-state="listening"><p class="eyebrow">02 / OpenMind Voice</p><h2>Meet your interactive orb.</h2><p class="l">Change its visual state or activate the microphone level preview. No live AI model is connected on this page.</p><div class="panel"><p class="sample-label">Sample animation states — no microphone access</p><div class="row" role="group" aria-label="Orb state"><button class="chip" data-s="idle" aria-pressed="true">Idle</button><button class="chip" data-s="listening" aria-pressed="false">Listening</button><button class="chip" data-s="thinking" aria-pressed="false">Thinking</button><button class="chip" data-s="speaking" aria-pressed="false">Speaking</button></div><div class="row manual-controls"><button class="btn p" id="talk">Talk with mic</button><button class="btn" id="listen">Speak a question</button><button class="btn" id="sample">Hear sample</button><button class="btn" id="stop">Stop</button></div><p id="voiceStatus" class="sample-status" role="status" aria-live="polite">Ready. Audio starts only on request.</p><p id="voiceTitle" class="note" aria-live="polite">Sample response text appears here.</p><p class="note">Talk with mic measures sound levels locally, without recording or transcription. Speak a question may use your browser's speech recognition service. Both produce scripted sample replies. Stop ends microphone access and playback.</p></div></section>
+<section id="languages" data-state="speaking"><p class="eyebrow">03 / Languages</p><h2>Pick a language and hear it.</h2><p class="l">A browser preview with scripted replies. Voice availability depends on your browser and installed voices.</p><div class="row" id="langs" role="group" aria-label="Sample language"></div><div class="panel"><p class="sample-label">Fictional delivery conversation · Sample only</p><div aria-live="polite"><div class="msg u" id="lq" lang="en-IN">Do you deliver to Pune?</div><div class="msg a" id="la" lang="en-IN">Yes. We deliver to Pune in 2 to 3 days. Would you like a quote?</div></div><div class="row"><button class="btn" id="lang-replay">Hear selected sample</button><button class="btn" id="lang-stop">Stop audio</button></div><p class="sample-status" id="lang-status" role="status">Choose a language.</p></div></section>
+<section id="solutions" data-state="thinking"><span id="cases" class="anchor"></span><p class="eyebrow">04 / Use cases</p><h2>Built for how businesses talk.</h2><p class="l">Explore simulated conversations. No actual quotes, bookings, tracking or returns are performed.</p><div class="row" id="tabs" role="tablist" aria-label="Sample use cases"></div><div class="panel" id="chat" role="tabpanel" tabindex="0" aria-live="polite"><p class="sample-label">Fictional scenario · Sample only</p><div class="msg u">I need to send 400 kg from Bengaluru to Delhi.</div><div class="msg a">Is it a full truck or part load? I can share an estimate once I have the pickup pin code.</div></div></section>
+<section id="open" data-state="idle"><p class="eyebrow">05 / Open source</p><h2>Open, scoped and yours.</h2><p class="l">Early-stage and built in public. Company-scoped knowledge and bring-your-own-model-key are part of the MVP. Self-hosting documentation and human handover are planned.</p><div class="trust"><span>MIT licence</span><span>Company-scoped knowledge</span><span>Bring your own Groq key</span><span>Human handover · Planned</span></div><div class="row mode-link"><a class="btn p" href="./portal.html">Create Business AI</a><a class="btn" href="./personal-app.html">Start Personal AI</a><a class="btn" href="https://github.com/kothakula-sagar/OpenMind-AI">View on GitHub</a></div></section>
+<section id="developers" data-state="thinking" class="late"><p class="eyebrow">06 / For developers</p><h2>AI developer APIs and integrations.</h2><p class="l">An API-first vision for text, audio and business knowledge. Public developer endpoints, webhooks, CRM and embeddable widgets are planned, not deployed.</p><div class="panel dev-panel"><p class="sample-label">API preview / proposed endpoints</p><div class="row" role="group" aria-label="API examples"><button class="chip" data-example="chat" aria-pressed="true">Chat</button><button class="chip" data-example="voice" aria-pressed="false">Voice</button><button class="chip" data-example="knowledge" aria-pressed="false">Knowledge</button></div><pre id="code" tabindex="0">POST /v1/chat/completions
+Authorization: Bearer YOUR_API_KEY
+
+Illustrative endpoint — not deployed.</pre><div class="row"><button class="btn" id="copy">Copy code</button><span id="copyStatus" role="status" class="note">Illustrative only · API not deployed</span></div></div><p><a href="https://github.com/kothakula-sagar/OpenMind-AI">Explore source repository ↗</a></p></section>
+<section id="roadmap" data-state="idle" class="late"><p class="eyebrow">07 / Building in public</p><h2>Our development roadmap.</h2><div class="roadmap-grid"><article><span class="eyebrow">Phase 01 · MVP</span><h3>Public landing page</h3><p>Browser voice and brand introduction.</p></article><article><span class="eyebrow">Phase 02 · MVP</span><h3>AI engine &amp; knowledge</h3><p>Company workspace, approved text retrieval and optional model key.</p></article><article><span class="eyebrow">Phase 03 · Planned</span><h3>Real-time voice</h3><p>Streaming audio and wider language support.</p></article><article><span class="eyebrow">Phase 04 · Planned</span><h3>Business dashboard</h3><p>Expanded analytics and agent permissions.</p></article><article><span class="eyebrow">Phase 05 · Planned</span><h3>APIs &amp; integrations</h3><p>CRM, widgets, WhatsApp and telephony.</p></article><article><span class="eyebrow">Phase 06 · Planned</span><h3>Production launch</h3><p>Security review, load tests and deployment documentation.</p></article></div></section>
+<section id="faq" data-state="idle" class="late"><p class="eyebrow">08 / FAQ</p><h2>Frequently asked questions.</h2><details><summary>Is OpenMind AI available for production today?</summary><p>It is an early-stage MVP. Company and personal registration are configured; full production readiness still requires testing.</p></details><details><summary>Will companies need to train their own AI models?</summary><p>No separate foundational model is required for approved company knowledge retrieval and an optional connected Groq model.</p></details><details><summary>Can customers use only their voice?</summary><p>Browser-supported voice input and output are available in the company assistant. This landing demo uses scripted replies.</p></details><details><summary>Will it be free and open source?</summary><p>The source is published under the MIT licence. Hosting and external providers may incur costs.</p></details><details><summary>Does the demo store my voice?</summary><p>No audio is stored by this page. The sound-level preview runs locally; browser recognition may send speech to your browser provider.</p></details><details><summary>What is OpenMind AI?</summary><p>An early-stage personal and business AI platform with company-approved knowledge and personal productivity tools.</p></details><details><summary>How does voice-to-voice AI work?</summary><p>Recognition turns speech into text, an assistant retrieves relevant information and responds, and speech synthesis reads the answer. The landing demonstration is scripted.</p></details><details><summary>What is RAG in a company AI assistant?</summary><p>Retrieval-augmented generation retrieves relevant approved knowledge to ground model answers.</p></details><details><summary>Which Indian languages will OpenMind AI support?</summary><p>The demo includes English, Hindi, Telugu, Kannada and Tamil sample text. Browser speech voice availability and model quality vary.</p></details><details><summary>Can I self-host OpenMind AI or integrate it with my CRM?</summary><p>The source is available; fuller self-hosting documentation and CRM integrations are planned.</p></details></section>
+</div></main></div>
+<footer class="foot"><div class="wrap footin"><a class="brand" href="#home"><span class="mark" aria-hidden="true"></span>OpenMind AI</a><span>© <span id="year">2026</span> OpenMind AI · Product preview</span><div class="footlinks"><a href="#platform">Platform</a><a href="#developers">Developers</a><a href="./privacy.html">Privacy Policy</a><a href="./terms.html">Terms of Service</a><a href="./data-deletion.html">Data Deletion</a><a href="./google-data-policy.html">Google Data Policy</a><a href="./contact.html">Support</a><a href="https://github.com/kothakula-sagar/OpenMind-AI">GitHub ↗</a></div></div></footer>
+
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),root=document.documentElement,cv=$("orb"),x=cv.getContext?.("2d");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");let W=900,C=450,raf=0,visible=false,cur="idle",state="idle",hold=false,level=0,t=0,hue=252,th=252,spin=0,mic=0,analyser=null,data=null,stream=null,ac=null,rec=null,pendingMic=false,epoch=0,utterance=null;
+const names={idle:"Idle",listening:"Listening…",thinking:"Thinking…",speaking:"Speaking…"};
+const stateBtns=[...document.querySelectorAll("[data-s]")];
+function set(s,manual=false){state=s;hold=manual;$("st").textContent="Sample · "+names[s];stateBtns.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===s)));if(reduce.matches&&x&&visible&&!document.hidden)draw(false);}
+function resize(){if(!x)return;const box=cv.getBoundingClientRect(),size=Math.max(1,Math.round(Math.min(box.width,440)*Math.min(devicePixelRatio||1,2)));if(size!==W){W=size;C=W/2;cv.width=cv.height=W;if(visible&&!document.hidden)draw(false);}}
+function draw(animate){if(!x)return;if(animate){t+=.016;hue+=(th-hue)*.06;spin+=state==="thinking"?.04:.004;}else{hue=th;}
+if(analyser&&data){analyser.getByteFrequencyData(data);mic=data.reduce((a,b)=>a+b,0)/Math.max(1,data.length)/128;}else mic=0;
+const goal={idle:.06,listening:.14+mic*.9,thinking:.1,speaking:.2+.14*Math.sin(t*9)*Math.sin(t*3.1)}[state];level=animate?level+(goal-level)*.12:goal;
+ x.clearRect(0,0,W,W);const R=W*.3;
+ const g=x.createRadialGradient(C,C,R*.6,C,C,R*1.7);g.addColorStop(0,`hsla(${hue},95%,62%,.55)`);g.addColorStop(1,`hsla(${hue},95%,62%,0)`);
+ x.fillStyle=g;x.fillRect(0,0,W,W);
+ for(let k=0;k<4;k++){x.beginPath();const n=140,ph=t*(.8+k*.25)+k*1.7,amp=R*(.05+level*(.55-k*.1));
+  for(let i=0;i<=n;i++){const a=i/n*6.2832,w=Math.sin(a*3+ph)*.5+Math.sin(a*5-ph*1.3)*.3+Math.sin(a*2+ph*.7)*.4,r=R*(1+k*.04)+amp*w;
+   i?x.lineTo(C+Math.cos(a)*r,C+Math.sin(a)*r):x.moveTo(C+Math.cos(a)*r,C+Math.sin(a)*r)}
+  x.closePath();
+  if(k===0){const f=x.createRadialGradient(C-R*.3,C-R*.35,R*.1,C,C,R*1.15);f.addColorStop(0,`hsl(${hue-45},95%,78%)`);f.addColorStop(.55,`hsl(${hue},85%,58%)`);f.addColorStop(1,`hsl(${hue+25},80%,28%)`);x.fillStyle=f;x.fill()}
+  else{x.lineWidth=2.5;x.strokeStyle=`hsla(${hue-k*18},95%,${70-k*6}%,${.7-k*.14})`;x.stroke()}}
+ const hl=x.createRadialGradient(C-R*.4,C-R*.5,0,C-R*.4,C-R*.5,R*.7);hl.addColorStop(0,'rgba(255,255,255,.55)');hl.addColorStop(1,'rgba(255,255,255,0)');
+ x.fillStyle=hl;x.beginPath();x.arc(C,C,R*1.02,0,7);x.fill();
+ if(state==='thinking'){x.beginPath();x.lineWidth=6;x.lineCap='round';x.strokeStyle=`hsl(${hue-30},100%,85%)`;x.arc(C,C,R*1.28,spin,spin+2.2);x.stroke()}
+ if(state==='speaking'||state==='listening'){x.lineCap='round';x.lineWidth=5;
+  for(let i=0;i<36;i++){const a=i/36*6.2832,l=6+level*130*(.4+.6*Math.abs(Math.sin(i*1.7+t*8)));
+   x.strokeStyle=`hsla(${hue-20},100%,80%,.75)`;x.beginPath();x.moveTo(C+Math.cos(a)*R*1.32,C+Math.sin(a)*R*1.32);x.lineTo(C+Math.cos(a)*(R*1.32+l),C+Math.sin(a)*(R*1.32+l));x.stroke()}}
+
+}
+function frame(){raf=0;if(!visible||document.hidden||reduce.matches||!x)return;draw(true);raf=requestAnimationFrame(frame);}
+function syncAnim(){if(raf){cancelAnimationFrame(raf);raf=0;}if(!visible||document.hidden||!x)return;resize();if(reduce.matches)draw(false);else raf=requestAnimationFrame(frame);}
+if(!x){$("orb-fallback").hidden=false;cv.hidden=true;}else if("ResizeObserver" in window){new ResizeObserver(resize).observe(cv);}else window.addEventListener("resize",resize);
+if("IntersectionObserver" in window){new IntersectionObserver(es=>{visible=es[0].isIntersecting;syncAnim();},{threshold:0.01}).observe(cv);}else{visible=true;syncAnim();}
+if(reduce.addEventListener)reduce.addEventListener("change",syncAnim);else reduce.addListener(syncAnim);
+const sections=[...document.querySelectorAll("section[data-state]")];let scrollQueued=false;
+function follow(){scrollQueued=false;const target=innerHeight*.55;let best=null,d=Infinity;for(const el of sections){const r=el.getBoundingClientRect();const gap=target<r.top?r.top-target:target>r.bottom?target-r.bottom:0;if(gap<d){best=el;d=gap;}}if(best&&cur!==best.dataset.state){cur=best.dataset.state;if(!hold||(!stream&&!rec&&!pendingMic&&!utterance)){if(state!==cur)$("cap").textContent="Hello";set(cur);}}}
+window.addEventListener("scroll",()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(follow);}},{passive:true});window.addEventListener("resize",follow);follow();
+const copy={biz:[252,"Give your company an assistant that answers from the knowledge you approve, by chat or by voice, on your own link."],per:[32,"A private assistant for your day: chat, voice, memory, and help with your calendar, contacts and tasks when authorized."]};
+function mode(m){th=copy[m][0];root.dataset.mode=m==="per"?"personal":"business";$("lede").textContent=copy[m][1];$("bz").setAttribute("aria-pressed",String(m==="biz"));$("pr").setAttribute("aria-pressed",String(m==="per"));if(reduce.matches&&visible&&!document.hidden)draw(false);}
+$("bz").addEventListener("click",()=>mode("biz"));$("pr").addEventListener("click",()=>mode("per"));mode("biz");
+$("theme").addEventListener("click",()=>{const light=root.dataset.theme!=="light";root.dataset.theme=light?"light":"dark";$("theme").setAttribute("aria-pressed",String(light));});
+function menu(open){$("navlinks").classList.toggle("open",open);$("menu").setAttribute("aria-expanded",String(open));}$("menu").addEventListener("click",()=>menu($("menu").getAttribute("aria-expanded")!=="true"));$("navlinks").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>menu(false)));document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("menu").getAttribute("aria-expanded")==="true"){menu(false);$("menu").focus();}});
+const synth=window.speechSynthesis,Speech=window.SpeechSynthesisUtterance,Recognition=window.SpeechRecognition||window.webkitSpeechRecognition,Audio=window.AudioContext||window.webkitAudioContext;
+function releaseMic(){if(stream){stream.getTracks().forEach(tr=>tr.stop());stream=null;}if(ac){try{ac.close().catch(()=>{});}catch{}ac=null;}analyser=null;data=null;mic=0;pendingMic=false;$("talk").textContent="Talk with mic";}
+function halt(message="Stopped."){epoch++;releaseMic();if(rec){const r=rec;rec=null;try{r.abort();}catch{}}if(synth){try{synth.cancel();}catch{}}utterance=null;$("listen").disabled=!Recognition;$("voiceStatus").textContent=message;$("lang-status").textContent=message;set(cur);}
+function say(text,lang,status){const id=epoch;const out=$(status);if(!synth||!Speech){out.textContent="Audio unavailable; the sample text remains visible.";set(cur);return;}
+let voices=[];try{voices=synth.getVoices();}catch{}const norm=s=>s.toLowerCase().replace(/_/g,"-");const voice=voices.find(v=>norm(v.lang)===norm(lang))||voices.find(v=>norm(v.lang).split("-")[0]===norm(lang).split("-")[0]);
+if(!voice){out.textContent="No matching voice available. Read the sample text or install a language voice.";set(cur);return;}
+try{const u=new Speech(text);u.lang=lang;u.voice=voice;u.rate=.97;utterance=u;set("speaking",true);out.textContent="Playing scripted sample…";u.onend=()=>{if(id===epoch){utterance=null;out.textContent="Sample playback complete.";set(cur);}};u.onerror=()=>{if(id===epoch){utterance=null;out.textContent="Playback unavailable; read the sample text.";set(cur);}};synth.speak(u);}catch{out.textContent="Audio unavailable; read the sample text.";set(cur);}}
+// Populate browser voice lists on browsers that load them asynchronously. Never auto-play.
+if(synth){try{synth.getVoices();}catch{}}
+function sampleAnswer(text){$("voiceTitle").textContent="Sample: "+text;$("cap").textContent=text;say(text,"en-IN","voiceStatus");}
+async function startMic(){if(!navigator.mediaDevices?.getUserMedia||!Audio){$("voiceStatus").textContent="Microphone preview unavailable here. Try Hear sample.";return;}halt("Requesting microphone permission…");const id=epoch;pendingMic=true;$("talk").textContent="Cancel mic";let incoming;try{incoming=await navigator.mediaDevices.getUserMedia({audio:true});if(id!==epoch||document.hidden){incoming.getTracks().forEach(tr=>tr.stop());return;}stream=incoming;pendingMic=false;ac=new Audio();await ac.resume();if(id!==epoch||!stream)return;analyser=ac.createAnalyser();analyser.fftSize=256;ac.createMediaStreamSource(stream).connect(analyser);data=new Uint8Array(analyser.frequencyBinCount);$("talk").textContent="Stop mic";$("voiceStatus").textContent="Microphone active · local sound levels only.";set("listening",true);}catch{if(incoming&&incoming!==stream)incoming.getTracks().forEach(tr=>tr.stop());if(id===epoch){releaseMic();$("voiceStatus").textContent="Microphone unavailable or permission denied. Use Hear sample.";set(cur);}}}
+$("talk").addEventListener("click",()=>{if(pendingMic){halt();return;}if(stream){halt();sampleAnswer("This is a scripted preview reply.");}else startMic();});
+$("listen").disabled=!Recognition;$("listen").addEventListener("click",()=>{if(!Recognition)return;halt();const id=epoch,r=new Recognition();rec=r;r.lang="en-IN";r.interimResults=false;r.continuous=false;$("listen").disabled=true;r.onresult=e=>{if(id!==epoch)return;const q=e.results[0][0].transcript.toLowerCase();let text="Thanks for your question. This is a scripted browser preview.";if(/voice|speak|language/.test(q))text="OpenMind AI offers browser voice previews. Language voice availability depends on your device.";else if(/price|cost|free/.test(q))text="OpenMind AI is open source. Hosting and provider services may have costs.";else if(/hello|hi|hey/.test(q))text="Hello! Nice to meet you. Welcome to OpenMind AI.";sampleAnswer(text);};r.onerror=()=>{if(id===epoch){$("voiceStatus").textContent="Recognition unavailable; try Hear sample.";set(cur);}};r.onend=()=>{if(id===epoch){rec=null;$("listen").disabled=false;if(state==="listening"){set(cur);$("voiceStatus").textContent="Recognition ended. Try again or Hear sample.";}}};try{r.start();$("voiceStatus").textContent="Listening · browser speech service may process audio.";set("listening",true);}catch{rec=null;$("listen").disabled=false;$("voiceStatus").textContent="Could not start recognition.";set(cur);}});
+$("sample").addEventListener("click",()=>{halt();sampleAnswer("Hello! Welcome to OpenMind AI. Create an assistant for your company or start a personal workspace.");});$("stop").addEventListener("click",()=>halt());$("lang-stop").addEventListener("click",()=>halt());
+stateBtns.forEach(b=>b.addEventListener("click",()=>{halt("Sample state only. Microphone off.");set(b.dataset.s,true);}));$("orb-control").addEventListener("click",()=>{const list=Object.keys(names),next=list[(list.indexOf(state)+1)%list.length];halt("Sample state only. Microphone off.");set(next,true);});
+// Needs native-speaker review
+const L=[
+ ["English","en-IN","Do you deliver to Pune?","Yes. We deliver to Pune in 2 to 3 days. Would you like a quote?"],
+ ["हिन्दी","hi-IN","क्या आप पुणे में डिलीवरी करते हैं?","जी हाँ, पुणे में 2 से 3 दिन में डिलीवरी होती है। क्या आप कोटेशन चाहेंगे?"],
+ ["తెలుగు","te-IN","మీరు పూణేకు డెలివరీ చేస్తారా?","అవును, పూణేకు 2 నుండి 3 రోజుల్లో డెలివరీ చేస్తాము. కోట్ కావాలా?"],
+ ["ಕನ್ನಡ","kn-IN","ನೀವು ಪುಣೆಗೆ ಡೆಲಿವರಿ ಮಾಡುತ್ತೀರಾ?","ಹೌದು, ಪುಣೆಗೆ 2 ರಿಂದ 3 ದಿನಗಳಲ್ಲಿ ಡೆಲಿವರಿ ಮಾಡುತ್ತೇವೆ. ಕೋಟ್ ಬೇಕೆ?"],
+ ["தமிழ்","ta-IN","நீங்கள் புனேவுக்கு டெலிவரி செய்கிறீர்களா?","ஆம், புனேவுக்கு 2 முதல் 3 நாட்களில் டெலிவரி செய்கிறோம். விலை மதிப்பீடு வேண்டுமா?"]];
+let selected=0;function choose(i,play){halt("Sample selected.");selected=i;const l=L[i];$("langs").querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));for(const [id,txt] of [["lq",l[2]],["la",l[3]]]){$(id).lang=l[1];$(id).textContent=txt;}$("cap").textContent=l[3];$("lang-status").textContent="Sample text · "+l[0];if(play)say(l[3],l[1],"lang-status");}
+L.forEach((l,i)=>{const b=document.createElement("button");b.type="button";b.className="chip";b.lang=l[1];b.textContent=l[0];b.setAttribute("aria-pressed",String(i===0));b.addEventListener("click",()=>choose(i,true));$("langs").append(b);});$("lang-replay").addEventListener("click",()=>choose(selected,true));
+const U={
+ "Freight":[["I need to send 400 kg from Bengaluru to Delhi.","Is it a full truck or part load? I can share an estimate once I have the pickup pin code."],["Part load, pin 560001.","Estimated 4 to 5 days. Shall I send this to our sales team to confirm the price?"]],
+ "Bus travel":[["Any seats from Bengaluru to Hyderabad tonight?","Yes, 12 seats on the 10:30 pm sleeper. Do you prefer lower or upper berth?"],["Lower, please.","Lower berths are available. I'll hand you over to complete the booking."]],
+ "Online store":[["Where is my order?","It left our warehouse yesterday and is out for delivery today. Want the tracking link?"],["Can I return it?","Yes, within 7 days of delivery. I can start the return request now."]]};
+const keys=Object.keys(U),tabs=[];function show(k){const i=keys.indexOf(k);tabs.forEach((b,j)=>{b.setAttribute("aria-selected",String(i===j));b.tabIndex=i===j?0:-1;});const ch=$("chat");ch.setAttribute("aria-labelledby","case-"+i);ch.replaceChildren();const label=document.createElement("p");label.className="sample-label";label.textContent="Fictional scenario · Sample only";ch.append(label);for(const pair of U[k])for(const [cl,txt] of [["u",pair[0]],["a",pair[1]]]){const d=document.createElement("div");d.className="msg "+cl;d.textContent=txt;ch.append(d);}}
+keys.forEach((k,i)=>{const b=document.createElement("button");b.type="button";b.id="case-"+i;b.className="chip";b.textContent=k;b.setAttribute("role","tab");b.setAttribute("aria-controls","chat");b.addEventListener("click",()=>show(k));b.addEventListener("keydown",e=>{const j=e.key==="ArrowRight"?(i+1)%keys.length:e.key==="ArrowLeft"?(i+keys.length-1)%keys.length:e.key==="Home"?0:e.key==="End"?keys.length-1:-1;if(j>=0){e.preventDefault();show(keys[j]);tabs[j].focus();}});tabs.push(b);$("tabs").append(b);});show(keys[0]);
+const examples={chat:'POST /v1/chat/completions\nAuthorization: Bearer YOUR_API_KEY\nContent-Type: application/json\n\n{\n  "agent_id": "your-company-agent",\n  "messages": [\n    {"role": "user", "content": "Where is my order?"}\n  ]\n}',voice:'WS /v1/realtime\n\n// Proposed session configuration\n{\n  "agent_id": "your-company-agent",\n  "input": "audio",\n  "output": "audio",\n  "language": "auto"\n}\n\n// Authenticate with a short-lived session token.',knowledge:'POST /v1/knowledge/upload\nAuthorization: Bearer YOUR_API_KEY\nContent-Type: multipart/form-data\n\nagent_id=your-company-agent\nfile=@company-faq.pdf\n\n// Proposed document ingestion endpoint.'};
+$("code").textContent=examples.chat;document.querySelectorAll("[data-example]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-example]").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));$("code").textContent=examples[b.dataset.example];$("copyStatus").textContent="Illustrative only · API not deployed";}));$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("code").textContent);$("copyStatus").textContent="Example copied.";}catch{$("copyStatus").textContent="Select the example and copy manually.";}});
+const greetings=["Hello","नमस्ते","హలో","ನಮಸ್ಕಾರ","வணக்கம்"];let hi=0;const greet=()=>{if(visible&&!document.hidden&&!reduce.matches&&state==="idle"&&!hold){hi=(hi+1)%greetings.length;$("cap").textContent=greetings[hi];}};let helloTimer=setInterval(greet,2600);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")halt("Demo paused while this tab is hidden.");syncAnim();});window.addEventListener("pagehide",()=>{halt();if(raf)cancelAnimationFrame(raf);raf=0;clearInterval(helloTimer);helloTimer=0;});window.addEventListener("pageshow",()=>{if(!helloTimer)helloTimer=setInterval(greet,2600);syncAnim();});$("year").textContent=new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
