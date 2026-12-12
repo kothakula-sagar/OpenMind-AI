@@ -1,4 +1,27 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>OpenMind AI — Find your assistant</title></head><body><main style="font:16px system-ui;padding:2rem"><h1>OpenMind AI</h1><p id="message">Checking company link…</p><a href="/OpenMind-AI/">Return to homepage</a></main><script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>OpenMind AI — Page not found</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#fff;color:#193650;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}header{width:min(1100px,100%);margin:auto auto 0;padding:22px clamp(18px,4vw,48px)}.brand{font-weight:800;font-size:21px;letter-spacing:-.045em;text-decoration:none;color:#193650}.brand span{color:#087f83}main{width:min(700px,100%);margin:0 auto;padding:12px 24px 34px;text-align:center}.art{display:block;width:min(100%,520px);height:auto;margin:0 auto;border-radius:18px}h1{font-size:clamp(20px,4vw,27px);line-height:1.2;letter-spacing:-.04em;margin:12px 0 8px}p{color:#50677a;margin:0 auto 22px;max-width:44ch}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}.btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;text-decoration:none;font-weight:700;padding:11px 21px;color:#193650;border:1px solid #b9d4d8}.primary{background:#087f83;color:#fff;border-color:#087f83}.btn:hover{filter:brightness(.94)}a:focus-visible{outline:3px solid #193650;outline-offset:4px}footer{text-align:center;color:#50677a;font-size:12px;padding:12px 20px 24px;margin-top:auto}footer a{color:#087377} @media(max-width:480px){header{padding-top:18px}main{padding:10px 16px 25px}.art{width:100%}.actions .btn{flex:1 1 160px}footer{padding-bottom:18px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/OpenMind-AI/">OpenMind <span>AI</span></a></header>
+<main>
+<img class="art" src="/OpenMind-AI/assets/404-illustration.webp" width="480" height="360" alt="404 — Page not found. Two people hold disconnected plugs.">
+<h1 id="message" role="status">Page not found.</h1>
+<p>The page you’re looking for may have moved, or the link may be incorrect. Let’s get you back on track.</p>
+<div class="actions"><a class="btn primary" href="/OpenMind-AI/">Return to homepage</a><a class="btn" href="/OpenMind-AI/contact.html">Contact support</a></div>
+</main>
+<footer>OpenMind AI · <a href="/OpenMind-AI/privacy.html">Privacy Policy</a></footer>
+<script>
 const match=location.pathname.match(/^\/OpenMind-AI\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);const reserved=new Set(["index","portal","assistant","api","admin","login","signup","register","assets","firebase","docs","blog","pricing","about","contact","privacy","terms","support","developers","solutions","voice-ai","chat-ai","sitemap","robots","404","personal","personal-app","integrations","data-deletion","google-data-policy"]);
 if(match&&match[1].length>=3&&match[1].length<=48&&!reserved.has(match[1]))location.replace("/OpenMind-AI/assistant.html?company="+encodeURIComponent(match[1])+"&pretty=1&v=auth07");else document.getElementById("message").textContent="Page not found.";
-</script></body></html>
+</script>
+</body>
+</html>
