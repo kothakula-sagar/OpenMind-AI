@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function verified() { return request.auth != null && request.auth.token.email_verified == true; }
-    function validSlug(s) { return s is string && s.size() >= 3 && s.size() <= 48 && s.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && !(s in ['index','portal','assistant','api','admin','login','signup','register','assets','firebase','docs','blog','pricing','about','contact','privacy','terms','support','developers','solutions','voice-ai','chat-ai','sitemap','robots','404']); }
+    function validSlug(s) { return s is string && s.size() >= 3 && s.size() <= 48 && s.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && !(s in ['index','portal','assistant','api','admin','login','signup','register','assets','firebase','docs','blog','pricing','about','contact','privacy','terms','support','developers','solutions','voice-ai','chat-ai','sitemap','robots','404','personal','personal-app','integrations']); }
     function owner(s) { return verified() && get(/databases/$(database)/documents/companies/$(s)).data.ownerUid == request.auth.uid; }
     function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     match /users/{uid} {
@@ -76,6 +76,45 @@ service cloud.firestore {
         allow update: if customer() && request.resource.data == resource.data;
         allow delete: if false;
       }
+    }
+    // Personal workspace data belongs to the verified Firebase UID only.
+    match /personal_profiles/{uid} {
+      function mine() { return verified() && request.auth.uid == uid; }
+      allow get: if mine();
+      allow create, update: if mine()
+        && request.resource.data.keys().hasAll(['uid','name','nickname','role','goals'])
+        && request.resource.data.keys().hasOnly(['uid','name','nickname','role','goals'])
+        && request.resource.data.uid == uid
+        && text(request.resource.data.name,0,100) && text(request.resource.data.nickname,0,80)
+        && text(request.resource.data.role,0,200) && text(request.resource.data.goals,0,1200);
+      allow list, delete: if false;
+      match /items/{id} {
+        allow get, list, delete: if mine();
+        allow create, update: if mine() && id.matches('^[a-f0-9-]{36}$')
+          && request.resource.data.keys().hasAll(['kind','title','details','due','priority','done','createdAtMs'])
+          && request.resource.data.keys().hasOnly(['kind','title','details','due','priority','done','createdAtMs'])
+          && request.resource.data.kind in ['task','memory','note','job','goal']
+          && text(request.resource.data.title,1,160) && text(request.resource.data.details,0,1500)
+          && request.resource.data.due is int && request.resource.data.due >= 0
+          && request.resource.data.priority in ['Normal','High','Low']
+          && request.resource.data.done is bool && request.resource.data.createdAtMs is int;
+      }
+      match /messages/{id} {
+        allow get, list, delete: if mine();
+        allow create: if mine() && id.matches('^[a-f0-9-]{36}$')
+          && request.resource.data.keys().hasAll(['role','content','createdAtMs','elapsedMs'])
+          && request.resource.data.keys().hasOnly(['role','content','createdAtMs','elapsedMs'])
+          && request.resource.data.role in ['user','assistant']
+          && text(request.resource.data.content,1,4000)
+          && request.resource.data.createdAtMs is int && request.resource.data.createdAtMs >= 0
+          && request.resource.data.elapsedMs is int && request.resource.data.elapsedMs >= 0;
+        allow update: if mine() && request.resource.data == resource.data;
+      }
+    }
+    // Provision only using Firebase Console / trusted IAM. No client may grant admin privileges.
+    match /_admins/{uid} {
+      allow get: if verified() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
   }
