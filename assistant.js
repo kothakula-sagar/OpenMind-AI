@@ -1,7 +1,8 @@
-import {configured,db,doc,getDoc,aiEndpoint} from "./firebase-client.js";
+import {configured,db,auth,doc,collection,getDoc,getDocs,setDoc,query,orderBy,limit,aiEndpoint,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendEmailVerification,sendPasswordResetEmail,reload,getIdToken,GoogleAuthProvider,signInWithPopup} from "./firebase-client.js?v=chat05";
+import {CLOUD_LIMIT,cacheKey,validMessage,mergeMessages,loadLocal,saveLocal,wireMessage,modelHistory} from "./chat-store.js?v=chat05";
 const $=id=>document.getElementById(id);
 const slug=new URLSearchParams(location.search).get("company")||"";
-let history=[];
+let history=[],activeChat=null,authEpoch=0,authMode="login",chatReady=false;
 let knowledge="",welcome="",companyName="the company",busy=false,recognition=null,session=0,controller=null;
 const synth=window.speechSynthesis,Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const stopWords=new Set("the a an is are was were of to for in on at by and or how what where when who why can could do does did i me my you your we our it this that with please about tell know more get give have has would like some much".split(" "));
@@ -60,8 +61,8 @@ let pending=null,typing=null;
 function setBusy(value){
   busy=value;
   $("interaction").classList.toggle("is-thinking",value);
-  $("chat-form").querySelector("button[type=submit]").disabled=value;
-  $("speak").disabled=value||!Recognition;
+  $("chat-form").querySelector("button[type=submit]").disabled=value||!chatReady;
+  $("speak").disabled=value||!chatReady||!Recognition;
   $("hear").disabled=value;
 }
 function startPending(remote){
@@ -117,18 +118,20 @@ function add(role,text,meta=null){
     el.append(foot);
   }
   $("messages").append(el);
-  if(meta&&!meta.failed)animateText(body,text);else body.textContent=text;
+  if(meta&&!meta.failed&&!meta.restored)animateText(body,text);else body.textContent=text;
   $("messages").scrollTop=$("messages").scrollHeight;
 }
 function say(text){if(!synth||!window.SpeechSynthesisUtterance){$("voice-status").textContent="Speech playback unavailable. Turn off voice-only mode to read the answer.";$("voice-only").checked=false;$("interaction").classList.remove("voice-only");return;}synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-IN";u.onstart=()=>{$("voice-status").textContent="Speaking…";};u.onend=()=>{$("voice-status").textContent="Ready";};u.onerror=()=>{$("voice-status").textContent="Playback interrupted or unavailable.";};synth.speak(u);}
 async function ask(question,fromVoice=false){
-  question=question.trim();if(!question||busy)return;
+  question=question.trim();if(!question||busy||!chatReady||!activeChat||auth.currentUser?.uid!==activeChat.uid)return;
   if(question.length>500){$("voice-status").textContent="Please limit your question to 500 characters.";return;}
   finishTyping();setBusy(true);
   if(synth)synth.cancel();
-  const token=++session;
+  const token=++session,ctx=activeChat;
+  const priorHistory=modelHistory(ctx.messages);
   $("voice-status").textContent="Finding an answer…";
   add("You",question);
+  appendSaved(ctx,"user",question);
   const started=startPending(!!aiEndpoint);
   let answer="",source="Company knowledge",failed=false,requestController=null,timeout=null;
   try{
@@ -137,7 +140,9 @@ async function ask(question,fromVoice=false){
     if(aiEndpoint){
       requestController=new AbortController();controller=requestController;
       timeout=setTimeout(()=>requestController.abort(),25000);
-      const r=await fetch(aiEndpoint.replace(/\/$/,"")+"/v1/groq/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({company:slug,question,history:history.slice(-6)}),signal:requestController.signal});
+      const idToken=await getIdToken(auth.currentUser);
+      if(token!==session||activeChat!==ctx)return;
+      const r=await fetch(aiEndpoint.replace(/\/$/,"")+"/v1/groq/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({company:slug,customerUid:ctx.uid,question,history:priorHistory}),signal:requestController.signal});
       if(token!==session)return;
       if(r.status===409){$("mode-label").textContent="Knowledge retrieval · Groq not connected";}
       else{
@@ -159,7 +164,7 @@ async function ask(question,fromVoice=false){
     if(token===session){
       const ms=performance.now()-started;
       endPending();setBusy(false);
-      if(!failed){history.push({role:"user",content:question.slice(0,1500)},{role:"assistant",content:answer.slice(0,1500)});history=history.slice(-6);}
+      appendSaved(ctx,"assistant",answer,{ms,source,failed});
       add("Assistant",answer,{ms,source,failed});
       $("voice-status").textContent="Ready";
       if(fromVoice||$("voice-only").checked){$("voice-status").textContent=(failed?"Request ended in ":"Responded in ")+elapsed(ms);say(answer);}
@@ -176,6 +181,112 @@ function stop(){
 $("stop").onclick=stop;$("hear").onclick=()=>say(welcome);$("voice-only").onchange=()=>{finishTyping();$("interaction").classList.toggle("voice-only",$("voice-only").checked);};
 $("chat-form").onsubmit=e=>{e.preventDefault();if(busy)return;const q=$("question").value;$("question").value="";ask(q);};
 if(!Recognition)$("speak").disabled=true;if(!Recognition||!synth){$("voice-only").disabled=true;}
-$("speak").onclick=()=>{if(!Recognition||busy||recognition)return;if(synth)synth.cancel();const r=new Recognition();recognition=r;r.lang="en-IN";r.continuous=false;r.interimResults=false;r.onresult=e=>{const q=e.results[0][0].transcript;ask(q,true);};r.onerror=e=>{$("voice-status").textContent="Speech recognition unavailable: "+e.error;};r.onend=()=>{if(recognition===r)recognition=null;if($("voice-status").textContent==="Listening…")$("voice-status").textContent="Ready";};try{r.start();$("voice-status").textContent="Listening…";}catch{recognition=null;$("voice-status").textContent="Microphone unavailable.";}};
-async function start(){if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||slug.length<3||slug.length>48)throw Error("Invalid company link.");if(!configured)throw Error("Firebase is not configured yet. The project owner must connect the database.");const snap=await getDoc(doc(db,"assistants",slug));if(!snap.exists())throw Error("This company assistant is not published or no longer available.");const d=snap.data();if(typeof d.content!=="string")throw Error("Invalid published knowledge.");knowledge=d.content;welcome=d.welcome;companyName=d.name;$("name").textContent=d.name;$("welcome").textContent=welcome;document.title=d.name+" | OpenMind AI";if(new URLSearchParams(location.search).get("pretty")==="1"){try{window.history.replaceState(null,"",new URL(slug,new URL("./",location.href)));}catch{}}$("mode-label").textContent=aiEndpoint?"Model inference configured":"Knowledge retrieval preview";$("interaction").hidden=false;add("Assistant",welcome);if(!Recognition)$("voice-status").textContent="Microphone recognition is not supported in this browser. Use chat or Hear welcome.";}
-start().catch(e=>{$("name").textContent="Assistant unavailable";$("status").textContent=e.message;$("status").dataset.error="true";$("mode-label").textContent="Unavailable";});window.addEventListener("pagehide",stop);
+$("speak").onclick=()=>{if(!Recognition||busy||recognition||!chatReady)return;if(synth)synth.cancel();const r=new Recognition();recognition=r;r.lang="en-IN";r.continuous=false;r.interimResults=false;r.onresult=e=>{if(recognition!==r||!chatReady)return;const q=e.results[0][0].transcript;ask(q,true);};r.onerror=e=>{$("voice-status").textContent="Speech recognition unavailable: "+e.error;};r.onend=()=>{if(recognition===r)recognition=null;if($("voice-status").textContent==="Listening…")$("voice-status").textContent="Ready";};try{r.start();$("voice-status").textContent="Listening…";}catch{recognition=null;$("voice-status").textContent="Microphone unavailable.";}};
+function notice(text,error=false){$("status").textContent=text;$("status").dataset.error=String(error);}
+function syncLabel(ctx,text){if(activeChat===ctx)$("chat-sync").textContent=text;}
+function storageFor(){try{return window.localStorage;}catch{return null;}}
+function persist(ctx){
+  const storage=storageFor();
+  ctx.localOK=!!storage&&saveLocal(storage,ctx.key,ctx.messages);
+}
+function restore(ctx){
+  finishTyping();$("messages").replaceChildren();
+  if(welcome)add("Assistant",welcome);
+  for(const m of ctx.messages)add(m.role==="user"?"You":"Assistant",m.content,m.role==="assistant"?{ms:m.elapsedMs,source:m.source,failed:m.failed,restored:true}:null);
+  history=modelHistory(ctx.messages);
+}
+function active(ctx){return activeChat===ctx&&auth.currentUser?.uid===ctx.uid&&auth.currentUser.emailVerified;}
+function messageCollection(ctx){return collection(db,"customer_chats",ctx.uid,"companies",slug,"messages");}
+function syncChat(ctx,pull=false){
+  // Serialize cloud reads/writes per account. UUIDs and identical-write rules make retries safe.
+  ctx.queue=ctx.queue.catch(()=>{}).then(async()=>{
+    if(!active(ctx)||!ctx.access)return;
+    syncLabel(ctx,pull?"Synchronizing cloud history…":"Saving chat…");
+    try{
+      if(pull){
+        const snap=await getDocs(query(messageCollection(ctx),orderBy("createdAtMs","desc"),limit(CLOUD_LIMIT)));
+        if(!active(ctx))return;
+        const remote=snap.docs.map(d=>({...d.data(),id:d.id}));
+        ctx.messages=mergeMessages(ctx.messages,remote);persist(ctx);
+        if(!busy&&!typing)restore(ctx);
+      }
+      for(const m of ctx.messages.filter(m=>m.pending)){
+        if(!active(ctx))return;
+        await setDoc(doc(messageCollection(ctx),m.id),wireMessage(m));
+        if(!active(ctx))return;
+        // Do not overwrite messages appended while the write was in flight.
+        ctx.messages=ctx.messages.map(x=>x.id===m.id?{...x,pending:false}:x);
+        persist(ctx);
+      }
+      const remaining=ctx.messages.filter(m=>m.pending).length;
+      syncLabel(ctx,remaining?remaining+" message(s) waiting to sync.":ctx.localOK?"Chat saved on this device and in Firestore.":"Chat saved in Firestore; local browser storage is unavailable.");
+    }catch(e){
+      syncLabel(ctx,(ctx.localOK?"Local history available. ":"Local storage unavailable. ")+"Cloud sync failed ("+(e.code||"network error")+"). Use Sync chat history to retry.");
+    }
+  });
+  return ctx.queue;
+}
+function appendSaved(ctx,role,content,meta=null){
+  if(!active(ctx))return;
+  const latest=ctx.messages.at(-1)?.createdAtMs||0;
+  const m={id:crypto.randomUUID(),role,content,createdAtMs:Math.max(Date.now(),latest+1),elapsedMs:meta?Math.min(300000,Math.max(0,Math.round(meta.ms))):0,source:meta?.source||"",failed:!!meta?.failed,pending:true};
+  if(!validMessage(m)){syncLabel(ctx,"This message could not be saved.");return;}
+  ctx.messages=mergeMessages([...ctx.messages,m],[]);persist(ctx);history=modelHistory(ctx.messages);
+  syncChat(ctx);
+}
+function setAuthMode(mode){authMode=mode;$("customer-auth-submit").textContent=mode==="login"?"Sign in":"Create account";$("auth-title").textContent=mode==="login"?"Sign in to continue":"Create your customer account";$("customer-password").autocomplete=mode==="login"?"current-password":"new-password";$("customer-login-mode").classList.toggle("primary",mode==="login");$("customer-register-mode").classList.toggle("primary",mode==="register");}
+function authError(e){const code=e?.code||"";if(code.includes("email-already-in-use"))return "This email already has an account. Sign in instead.";if(code.includes("invalid-credential")||code.includes("wrong-password"))return "Sign-in failed. Check your email and password.";if(code.includes("popup"))return "Google sign-in popup did not complete. Try again or sign in with email.";return code?("Account request failed: "+code):"Account request failed. Try again.";}
+function action(fn){return async e=>{e?.preventDefault();const target=e?.currentTarget;const controls=target?.tagName==="FORM"?[...target.querySelectorAll("button")]:target?[target]:[];controls.forEach(x=>x.disabled=true);try{await fn();}catch(err){notice(authError(err),true);}finally{controls.forEach(x=>x.disabled=false);}};}
+$("customer-login-mode").onclick=()=>setAuthMode("login");
+$("customer-register-mode").onclick=()=>setAuthMode("register");
+$("customer-auth-form").onsubmit=action(async()=>{const email=$("customer-email").value.trim(),password=$("customer-password").value;notice("");if(authMode==="register"){const result=await createUserWithEmailAndPassword(auth,email,password);await sendEmailVerification(result.user);notice("Verification email sent.");}else await signInWithEmailAndPassword(auth,email,password);$("customer-password").value="";});
+$("customer-google").onclick=action(async()=>{notice("");await signInWithPopup(auth,new GoogleAuthProvider());});
+$("customer-reset").onclick=action(async()=>{const email=$("customer-email");if(!email.reportValidity())return;await sendPasswordResetEmail(auth,email.value.trim());notice("If the account exists, a password reset email has been requested.");});
+$("customer-verified").onclick=action(async()=>{const u=auth.currentUser;if(!u)return;await reload(u);await getIdToken(u,true);await enter(u);});
+$("customer-resend").onclick=action(async()=>{if(auth.currentUser){await sendEmailVerification(auth.currentUser);notice("Verification email sent.");}});
+$("customer-verify-out").onclick=action(()=>signOut(auth));
+$("customer-logout").onclick=action(()=>signOut(auth));
+$("chat-forget-local").onclick=action(async()=>{const ctx=activeChat;if(!ctx)return;if(ctx.messages.some(m=>m.pending)&&!confirm("Some messages are not synced. Removing the local copy may lose those messages. Continue?"))return;ctx.access=false;chatReady=false;try{storageFor()?.removeItem(ctx.key);}catch{}await signOut(auth);});
+$("chat-sync-now").onclick=action(async()=>{const ctx=activeChat;if(!ctx||busy)return;if(!ctx.access){await enter(auth.currentUser);return;}await syncChat(ctx,true);if(active(ctx)&&!busy)restore(ctx);});
+window.addEventListener("online",()=>{const ctx=activeChat;if(ctx&&ctx.access)syncChat(ctx);});
+async function enter(u){
+  const tick=++authEpoch;
+  chatReady=false;stop();activeChat=null;history=[];knowledge="";welcome="";
+  $("messages").replaceChildren();$("question").value="";$("customer-password").value="";
+  $("interaction").hidden=true;$("customer-login").hidden=true;$("customer-verify").hidden=true;$("customer-account").hidden=true;
+  $("customer-identity").textContent="";$("name").textContent=slug.replace(/-/g," ");$("welcome").textContent="";$("mode-label").textContent="Sign in required";notice("");
+  if(!u){$("customer-login").hidden=false;return;}
+  if(!u.emailVerified){$("customer-verify").hidden=false;return;}
+  const ctx={uid:u.uid,key:cacheKey(u.uid,slug),messages:[],queue:Promise.resolve(),access:false,localOK:false};
+  activeChat=ctx;
+  const storage=storageFor();ctx.messages=storage?loadLocal(storage,ctx.key):[];ctx.localOK=!!storage;
+  $("customer-account").hidden=false;$("customer-identity").textContent=u.email||"Signed in";
+  $("interaction").hidden=false;setBusy(false);restore(ctx);
+  syncLabel(ctx,ctx.messages.length?"Loaded local conversation · checking cloud…":"No local conversation · checking Firestore…");
+  try{
+    const snap=await getDoc(doc(db,"assistants",slug));
+    if(tick!==authEpoch||!active(ctx))return;
+    if(!snap.exists())throw Error("This company assistant is not published or no longer available.");
+    const d=snap.data();if(typeof d.content!=="string")throw Error("Invalid company knowledge.");
+    knowledge=d.content;welcome=d.welcome;companyName=d.name;
+    $("name").textContent=d.name;$("welcome").textContent=welcome;document.title=d.name+" | OpenMind AI";
+    $("mode-label").textContent=aiEndpoint?"Model inference configured":"Knowledge retrieval preview";
+    restore(ctx);
+    // The Worker uses this document to verify the Firebase ID token and company/customer path.
+    await setDoc(doc(db,"customer_chats",ctx.uid,"companies",slug),{uid:ctx.uid,company:slug});
+    if(tick!==authEpoch||!active(ctx))return;
+    ctx.access=true;
+    await syncChat(ctx,true);
+    if(tick!==authEpoch||!active(ctx))return;
+    chatReady=true;setBusy(false);$("voice-status").textContent=Recognition?"Ready":"Microphone recognition is not supported in this browser. Use chat or Hear welcome.";
+  }catch(e){if(tick!==authEpoch||!active(ctx))return;notice("Chat access could not be confirmed. "+(e.code||e.message||"Try again."),true);syncLabel(ctx,"Saved local messages remain visible. Use Sync chat history to retry. Sending is disabled until access is confirmed.");}
+}
+function start(){
+  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||slug.length<3||slug.length>48)throw Error("Invalid company link.");
+  if(!configured)throw Error("Firebase is not configured yet.");
+  if(new URLSearchParams(location.search).get("pretty")==="1"){try{window.history.replaceState(null,"",new URL(slug,new URL("./",location.href)));}catch{}}
+  $("name").textContent=slug.replace(/-/g," ");
+  onAuthStateChanged(auth,u=>enter(u).catch(e=>notice(authError(e),true)));
+}
+try{start();}catch(e){$("name").textContent="Assistant unavailable";notice(e.message,true);$("mode-label").textContent="Unavailable";}
+window.addEventListener("pagehide",stop);

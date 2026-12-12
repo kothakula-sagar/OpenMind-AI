@@ -1,1 +1,20 @@
-{"indexes":[],"fieldOverrides":[{"collectionGroup":"knowledge","fieldPath":"content","indexes":[]},{"collectionGroup":"assistants","fieldPath":"content","indexes":[]}]}
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "knowledge",
+      "fieldPath": "content",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "assistants",
+      "fieldPath": "content",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "messages",
+      "fieldPath": "content",
+      "indexes": []
+    }
+  ]
+}

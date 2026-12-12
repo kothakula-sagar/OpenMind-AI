@@ -105,6 +105,13 @@ async function route(req,env){
     const input=await body(req),slug=slugCheck(input.company);
     if(typeof input.question!=="string"||!input.question.trim()||input.question.length>500)fail(400,"Question must be 1–500 characters.");
     const history=Array.isArray(input.history)?input.history.slice(-6).filter(x=>x&&["user","assistant"].includes(x.role)&&typeof x.content==="string").map(x=>({role:x.role,content:x.content.slice(0,1500)})):[];
+    // Verify a real customer marker using Firebase ID token and owner-scoped Firestore rules.
+    const authorization=req.headers.get("Authorization")||"";
+    if(!/^Bearer [^\s]+$/.test(authorization))fail(401,"Customer sign-in required.");
+    const uid=input.customerUid;
+    if(typeof uid!=="string"||!/^[A-Za-z0-9_-]{1,128}$/.test(uid))fail(400,"Invalid customer account.");
+    const customer=(await read(env,"customer_chats/"+uid+"/companies/"+slug,authorization.slice(7)))?.values;
+    if(!customer||customer.uid!==uid||customer.company!==slug)fail(403,"Verified customer access required.");
     const token=await adminToken(env);
     const pub=(await read(env,"assistants/"+slug,token))?.values;if(!pub)fail(404,"Assistant is not published.");
     const settings=(await read(env,credentialPath(slug),token))?.values;if(!settings||settings.format!=="aes-gcm-v1")fail(409,"Company has not connected Groq.");

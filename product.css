@@ -14,3 +14,5 @@
 .is-thinking .voiceorb{animation:thinking-orb 2s ease-in-out infinite}
 @keyframes thinking-orb{0%,100%{box-shadow:0 0 30px #86efda33}50%{box-shadow:0 0 55px #86efda77}}
 @media(prefers-reduced-motion:reduce){.thinking-dots i,.is-thinking .voiceorb{animation:none}}
+
+.account-identity{font-size:15px;font-weight:600;overflow-wrap:anywhere}.chat #customer-account .row{align-items:center}.chat #customer-login,.chat #customer-verify{max-width:540px;margin-inline:auto}

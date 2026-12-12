@@ -34,7 +34,7 @@ service cloud.firestore {
       }
     }
     match /assistants/{slug} {
-      allow get: if true;
+      allow get: if verified();
       allow list: if false;
       allow create, update: if owner(slug) && validSlug(slug)
         && request.resource.data.keys().hasOnly(['name','welcome','content','updatedAt'])
@@ -43,6 +43,41 @@ service cloud.firestore {
         && text(request.resource.data.content,1,100000)
         && request.resource.data.updatedAt == request.time;
       allow delete: if owner(slug);
+    }
+    // Customer chat histories: private to the signed-in, verified customer.
+    // Company owners cannot read customer histories through the browser.
+    match /customer_chats/{uid}/companies/{slug} {
+      function customer() { return verified() && request.auth.uid == uid && validSlug(slug); }
+      allow get: if customer();
+      allow create: if customer()
+        && exists(/databases/$(database)/documents/assistants/$(slug))
+        && request.resource.data.keys().hasOnly(['uid','company'])
+        && request.resource.data.uid == uid && request.resource.data.company == slug;
+      allow update: if customer()
+        && exists(/databases/$(database)/documents/assistants/$(slug))
+        && request.resource.data == resource.data;
+      allow list, delete: if false;
+      match /messages/{messageId} {
+        function validMessage() {
+          let d = request.resource.data;
+          return messageId.matches('^[a-f0-9-]{36} { allow read, write: if false; }
+  }
+})
+            && d.keys().hasAll(['role','content','createdAtMs','elapsedMs','source','failed'])
+            && d.keys().hasOnly(['role','content','createdAtMs','elapsedMs','source','failed'])
+            && d.createdAtMs is int && d.createdAtMs >= 0
+            && d.elapsedMs is int && d.elapsedMs >= 0 && d.elapsedMs <= 300000
+            && d.failed is bool
+            && ((d.role == 'user' && text(d.content,1,500) && d.source == '' && d.elapsedMs == 0 && d.failed == false)
+              || (d.role == 'assistant' && text(d.content,1,4000)
+                && d.source in ['Groq AI','Company knowledge','AI service unavailable','Knowledge retrieval unavailable']));
+        }
+        allow get, list: if customer();
+        allow create: if customer() && validMessage()
+          && exists(/databases/$(database)/documents/customer_chats/$(uid)/companies/$(slug));
+        allow update: if customer() && request.resource.data == resource.data;
+        allow delete: if false;
+      }
     }
     match /{document=**} { allow read, write: if false; }
   }
