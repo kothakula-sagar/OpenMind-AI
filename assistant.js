@@ -254,7 +254,7 @@ $("chat-sync-now").onclick=action(async()=>{const ctx=activeChat;if(!ctx||busy)r
 window.addEventListener("online",()=>{const ctx=activeChat;if(ctx&&ctx.access)syncChat(ctx);});
 async function enter(u){
   const tick=++authEpoch;
-  chatReady=false;stop();activeChat=null;history=[];knowledge="";welcome="";
+  chatReady=false;stop();activeChat=null;history=[];knowledge="";welcome="";$("voice-only").checked=false;$("interaction").classList.remove("voice-only");
   $("messages").replaceChildren();$("question").value="";$("customer-password").value="";
   $("interaction").hidden=true;$("customer-login").hidden=true;$("customer-verify").hidden=true;$("customer-account").hidden=true;
   $("customer-identity").textContent="";$("name").textContent=displayCompanyName();$("welcome").textContent="";$("mode-label").textContent="Sign in required";notice("");
