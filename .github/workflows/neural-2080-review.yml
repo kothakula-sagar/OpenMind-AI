@@ -1,0 +1,31 @@
+name: NEURAL 2080 isolated browser regression
+on:
+  push:
+    branches: [feature/neural-auth-2080]
+    paths:
+      - 'admin.html'
+      - 'assistant.html'
+      - 'personal-app.html'
+      - 'portal.html'
+      - 'admin.js'
+      - 'assistant.js'
+      - 'personal-app.js'
+      - 'portal.js'
+      - 'auth/**'
+      - 'tests/neural-2080-browser.mjs'
+      - '.github/workflows/neural-2080-review.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned test-only tools
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1 @axe-core/playwright@4.10.2
+      - name: Test real Chrome with synthetic data only
+        run: node tests/neural-2080-browser.mjs
