@@ -1,4 +1,4 @@
-import {$,notice,guard,bindAuth,api,googleToken,googleFetch,node} from "./workspace-common.js";
+import {$,notice,guard,bindAuth,api,googleToken,googleFetch,node} from "./workspace-common.js?v=oauth01";
 import {auth,aiEndpoint} from "./firebase-client.js";
 let session=null,next="",gscToken="",gscVersion=0;
 const active=c=>session===c&&c.valid()&&auth.currentUser?.uid===c.uid;

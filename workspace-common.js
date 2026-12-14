@@ -1,5 +1,5 @@
 import {auth,configured,getIdToken,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,sendEmailVerification,sendPasswordResetEmail,reload,aiEndpoint} from "./firebase-client.js";
-import {googleClientId} from "./oauth-config.js";
+import {googleClientId} from "./oauth-config.js?v=oauth01";
 export const $=id=>document.getElementById(id);
 export function notice(message,error=false){$("notice").textContent=message;$("notice").dataset.error=String(error);}
 export function guard(fn){return async e=>{e?.preventDefault();const target=e?.currentTarget;const buttons=target?.tagName==="FORM"?[...target.querySelectorAll("button")]:target?[target]:[];buttons.forEach(b=>b.disabled=true);try{await fn(e);}catch(err){notice(err?.message||"Request failed.",true);}finally{buttons.forEach(b=>b.disabled=false);}};}
