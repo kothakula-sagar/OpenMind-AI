@@ -4,6 +4,7 @@ import {authorize,loadIntegration,scopes} from "./integrations.js?v=1";
 const $=id=>document.getElementById(id);
 const controls=[...document.querySelectorAll("[data-kind]")];
 let epoch=0,controller=null,user=null,admin=false,busy=false;
+let adminVersion=0,adminController=null;
 const isTester=u=>u?.emailVerified===true&&u.email?.toLowerCase()==="sagar.abragroup@gmail.com";
 function status(t){$("status").textContent=t;}
 function update(){for(const b of controls)b.disabled=!isTester(user)||busy||(b.dataset.kind==="gsc"&&!admin);}
@@ -16,14 +17,23 @@ function table(parent,headers,rows,empty="No records returned. The API request s
  for(const h of headers){const th=node("th",h);th.scope="col";tr.append(th);}head.append(tr);t.append(head);
  const body=node("tbody","");for(const row of rows){const tr=node("tr","");for(const value of row)tr.append(node("td",value));body.append(tr);}t.append(body);wrap.append(t);parent.append(wrap);
 }
-async function checkAdmin(u,tick){
- admin=false;update();$("admin-state").textContent="Checking existing admin permission…";
- try{const token=await getIdToken(u);const res=await fetch(aiEndpoint.replace(/\/$/,"")+"/v1/admin/access/"+encodeURIComponent(u.uid),{headers:{Authorization:"Bearer "+token},cache:"no-store",redirect:"error"});if(tick!==epoch||user!==u)return;admin=res.ok;$("admin-state").textContent=admin?"Admin access confirmed.":"Admin access not enabled (HTTP "+res.status+").";}
- catch{if(tick===epoch&&user===u)$("admin-state").textContent="Admin access check unavailable.";}finally{update();}
+function resetAdmin(){adminVersion++;adminController?.abort();adminController=null;admin=false;}
+async function checkAdmin(u){
+ resetAdmin();const version=adminVersion,request=new AbortController();adminController=request;
+ const valid=()=>version===adminVersion&&user===u;
+ update();$("admin-state").textContent="Checking existing admin permission…";
+ let timer;try{
+  const task=(async()=>{const token=await getIdToken(u);if(request.signal.aborted)throw Error("Cancelled");return fetch(aiEndpoint.replace(/\/$/,"")+"/v1/admin/access/"+encodeURIComponent(u.uid),{headers:{Authorization:"Bearer "+token},cache:"no-store",redirect:"error",signal:request.signal});})();
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{request.abort();reject(Error("Admin check timed out"));},15000);});
+  const res=await Promise.race([task,timeout]);
+  if(!valid())return;
+  admin=res.ok;$("admin-state").textContent=admin?"Admin access confirmed.":res.status===403?"Admin access denied (HTTP 403). Check your OpenMind admin role.":"Admin check failed (HTTP "+res.status+").";
+ }catch(e){if(valid())$("admin-state").textContent=e?.message==="Admin check timed out"?"Admin access check timed out. Retry using Check admin access.":"Admin access check unavailable. Retry using Check admin access.";}
+ finally{clearTimeout(timer);if(valid()){adminController=null;update();}}
 }
-if(auth)onAuthStateChanged(auth,u=>{clear();user=u;admin=false;update();$("account").textContent=isTester(u)?"Verified test account · "+u.email:"Sign in using the authorized verified OpenMind test account in the existing Personal AI page, then reload this lab.";status(isTester(u)?"Choose an integration.":"Waiting for authorized test account.");$("admin-state").textContent="Admin access not checked.";if(isTester(u))void checkAdmin(u,epoch);});
+if(auth)onAuthStateChanged(auth,u=>{resetAdmin();clear();user=u;update();$("account").textContent=isTester(u)?"Verified test account · "+u.email:"Sign in using the authorized verified OpenMind test account in the existing Personal AI page, then reload this lab.";status(isTester(u)?"Choose an integration.":"Waiting for authorized test account.");$("admin-state").textContent="Admin access not checked.";if(isTester(u))void checkAdmin(u);});
 else status("Existing Firebase configuration is unavailable.");
-$("check-admin").addEventListener("click",()=>{if(isTester(user)&&!busy)void checkAdmin(user,epoch);});
+$("check-admin").addEventListener("click",()=>{if(isTester(user)&&!busy)void checkAdmin(user);});
 $("clear").addEventListener("click",()=>{clear();status("Session results cleared. Google consent can be revoked in your Google Account.");});
 for(const b of controls)b.addEventListener("click",async()=>{
  const kind=b.dataset.kind;if(!isTester(user)||busy||(kind==="gsc"&&!admin)||!Object.hasOwn(scopes,kind))return;
@@ -37,5 +47,5 @@ for(const b of controls)b.addEventListener("click",async()=>{
  }catch(e){if(tick===epoch&&user===owner&&!request.signal.aborted)status(e?.message||"Request failed.");}
  finally{if(tick===epoch){controller=null;busy=false;update();}}
 });
-window.addEventListener("pagehide",clear);
+window.addEventListener("pagehide",()=>{resetAdmin();clear();});
 update();
